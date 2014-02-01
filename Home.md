@@ -54,16 +54,16 @@ supported.
 generating libint library
 =================
 this will produce a tarball of libint library that is suitable for independent distribution (it will have its own configure, etc.):
-1. make export
+  1. make export
 
 compiling libint library
 =================
 Compilation of the generated library is straightforward:
-1. Unpack the library: tar -xvzf libint-2.0.0-stable.tgz
-2. cd libint-2.0.0-stable
-3. ./configure --prefix=.... CXX=... CXXFLAGS=....
-4. make
-5. make install
+  1. Unpack the library: tar -xvzf libint-2.0.0-stable.tgz
+  2. cd libint-2.0.0-stable
+  3. ./configure --prefix=.... CXX=... CXXFLAGS=....
+  4. make
+  5. make install
 
 It is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
 
