@@ -4,30 +4,29 @@ The primary reason to use libint compiler is to generate custom Libint libraries
 
 prerequisites
 ==========
-1. Robust C++ compiler with "some" C++0x support. On a Mac, clang and icc both work with '-std=c++0x' flag;
+1. Robust C++ compiler with "some" C++0x support;
 2. Recent <a href="http://www.boost.org/">boost</a> library;
 3. Recent <a href="http://gmplib.org/">GMP</a> library, including C++ support;
 4. (optional) Recent <a href="http://mpfr.org/">MPFR</a> library for high-precision (>64bit) testing of the computed integrals;
 5. Standard GNU toolchain (make, tar, autoconf);
 6. <a href="http://www.doxygen.org/">doxygen</a> and <a href="http://www.latex-project.org/">latex</a> to make compiler documentation.
-7. <a href="http://mercurial.selenic.org/">Mercurial</a> client.
+7. <a href="http://git-scm.com/">Git</a> client.
 
 getting the source code
 ==================
-The only way to get the compiler source is via the <a href="https://sourceforge.net/p/libint/mercurial/">source code repository</a>:
-hg clone http://hg.code.sf.net/p/libint/mercurial libint-mercurial
+The only way to get the compiler source is from the <a href="https://github.com/evaleev/libint">Libint source code repository</a> on <a href="github.com">GitHub</a>. You can use a client, like GitHub app or (our favorite) <a href="http://www.sourcetreeapp.com/">SourceTree</a> app from <a href="">Atlassian</a>.
+Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</tt>
 
 compiling libint compiler
 ==================
 1. enter the top source directory
-2. aclocal -I lib/autoconf
-3. autoconf
-4. make a separate directory where you will build the compiler (<b>WARNING</b>: BUILD DIRECTORY CANNOT BE LOCATED WITHIN THE SOURCE TREE), and enter that directory
-5. pick the appropriate configure command-line options (see the next section for more info). All available options can be listed as such: [libint_srcdir]/configure --help. Some information can be passed to configure via standard environmental variables:
-    1. CPPFLAGS can be used if boost library is not in the default compiler search path: configure CPPFLAGS='-I/path/to/boost'
-    2. CXX can be used to specify the C++ compiler to be used: configure CXX='clang++'
-    3. CXXFLAGS can be used to specify the C++ compiler flags: configure CXXFLAGS='-std=c++0x'
-6. run configure
+2. <tt>aclocal -I lib/autoconf</tt>
+3. <tt>autoconf</tt>
+4. make a separate directory where you will build the compiler (<b>WARNING</b>: BUILD DIRECTORY CANNOT BE LOCATED WITHIN THE SOURCE TREE), and <tt>cd</tt> that directory
+5. run <tt>configure</tt> script with appropriate configure command-line options (see the next section for more info). All available options can be listed as such: <tt>[libint_srcdir]/configure --help</tt>. Some information can be passed to configure via standard environmental variables:
+    1. CPPFLAGS can be used if the boost library is not in the default compiler search path, e.g. <tt>/path/to/libint/source/configure CPPFLAGS='-I/path/to/boost'</tt>.
+    2. CXX can be used to specify the C++ compiler.
+    3. CXXFLAGS can be used to specify the C++ compiler flags.
 
 configuring libint compiler
 =================
@@ -43,10 +42,11 @@ level for the Gaussian basis functions when computing electron repul-
 sion integrals. By default, integrals over g-type functions (L=4) are
 supported.
 * <b>--with-cartgauss-ordering=ORDER</b> Specifies the ordering of cartesian Gaussians in shells. The known values are:
-    - standard (default) standard ordering (xxx, xxy, xxz, xyy, xyz, xzz, yyy, ...)
-    - intv3  -- intv3 ordering (yyy, yyz, yzz, zzz, xyy, xyz, xzz, xxy, xxz, xxx)
-    - gamess -- GAMESS ordering (xxx, yyy, zzz, xxy, xxz, yyx, yyz, zzx, zzy, xyz)
-    - orca -- ORCA ordering (hydrid between GAMESS and standard)
+    - standard (default) -- the standard ordering (xxx, xxy, xxz, xyy, xyz, xzz, yyy, ...); this is ordering of the Common Component Architecture (CCA) standard for molecular integral data exchange described in <a href="http://dx.doi.org/10.1002/jcc.20815">“Components for Integral Evaluation in Quantum Chemistry”, J. P. Kenny, C. L. Janssen, E. F. Valeev, and T. L. Windus, J. Comp. Chem. 29, 562 (2008)</a>;
+    - intv3  -- the intv3 ordering (yyy, yyz, yzz, zzz, xyy, xyz, xzz, xxy, xxz, xxx) used the by IntV3, the default integral engine of <a href="www.mpqc.org">MPQC</a>; use this to make Libint and IntV3 engines in MPQC interoperable;
+    - gamess -- <a href="http://www.msg.ameslab.gov/gamess/">GAMESS</a> ordering (xxx, yyy, zzz, xxy, xxz, yyx, yyz, zzx, zzy, xyz)
+    - orca -- <a href="http://cec.mpg.de/forum/">ORCA</a> ordering (hydrid between GAMESS and standard);
+    - bagel -- <a href="nubakery.org">BAGEL</a> ordering;
 * <b>--with-shell-set=SET</b> The library will support computation of shell sets sets subject to these restrictions:
     - standard -- standard ordering (default). For (ab|cd): l(a) >= l(b), l(c) >= l(d), l(a)+l(b) <= l(c)+l(d). For (b|cd): l(c) >= l(d).
     - orca -- ORCA ordering. For (ab|cd): l(a) <= l(b), l(c) <= l(d), l(a) < l(c) || (l(a) == l(c) && l(b) < l(d)). For (b|cd): l(c) <= l(d).
@@ -59,11 +59,11 @@ this will produce a tarball of libint library that is suitable for independent d
 compiling libint library
 =================
 Compilation of the generated library is straightforward:
-  1. Unpack the library: tar -xvzf libint-2.0.0-stable.tgz
-  2. cd libint-2.0.0-stable
-  3. ./configure --prefix=.... CXX=... CXXFLAGS=....
-  4. make
-  5. make install
+  1. Unpack the library: <tt>tar -xvzf libint-2.x.y-stable.tgz</tt>
+  2. <tt>cd libint-2.0.0-stable</tt>
+  3. <tt>./configure --prefix=.... CXX=... CXXFLAGS=....</tt>
+  4. <tt>make</tt>
+  5. <tt>make install</tt>
 
 It is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
 
