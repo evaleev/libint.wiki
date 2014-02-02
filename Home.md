@@ -1,9 +1,11 @@
-why use the libint compiler
-====================
+=============================================================================
+# why use the libint compiler
+
 The primary reason to use libint compiler is to generate custom Libint libraries. Most advanced customization, such as implementation of new integral types, recurrence relations, and computation strategies, will require making changes to the compiler. If you are interested in working on the compiler code please consider consulting with one of Libint authors, if possible, to avoid duplication of effort.
 
-prerequisites
-==========
+=============================================================================
+# prerequisites
+
 1. Robust C++ compiler with "some" C++0x support;
 2. Recent <a href="http://www.boost.org/">boost</a> library;
 3. Recent <a href="http://gmplib.org/">GMP</a> library, including C++ support;
@@ -12,13 +14,16 @@ prerequisites
 6. <a href="http://www.doxygen.org/">doxygen</a> and <a href="http://www.latex-project.org/">latex</a> to make compiler documentation.
 7. <a href="http://git-scm.com/">Git</a> client.
 
-getting the source code
-==================
+=============================================================================
+
+# getting the source code
+
 The only way to get the compiler source is from the <a href="https://github.com/evaleev/libint">Libint source code repository</a> on <a href="github.com">GitHub</a>. You can use a client, like GitHub app or (our favorite) <a href="http://www.sourcetreeapp.com/">SourceTree</a> app from <a href="">Atlassian</a>.
 Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</tt>
 
-compiling libint compiler
-==================
+=============================================================================
+# compiling libint compiler
+
 1. enter the top source directory
 2. <tt>aclocal -I lib/autoconf</tt>
 3. <tt>autoconf</tt>
@@ -28,8 +33,8 @@ compiling libint compiler
     2. CXX can be used to specify the C++ compiler.
     3. CXXFLAGS can be used to specify the C++ compiler flags.
 
-configuring libint compiler
-=================
+=============================================================================
+# configuring libint compiler
 
 These are the most useful configure options:
 
@@ -51,13 +56,15 @@ supported.
     - standard -- standard ordering (default). For (ab|cd): l(a) >= l(b), l(c) >= l(d), l(a)+l(b) <= l(c)+l(d). For (b|cd): l(c) >= l(d).
     - orca -- ORCA ordering. For (ab|cd): l(a) <= l(b), l(c) <= l(d), l(a) < l(c) || (l(a) == l(c) && l(b) < l(d)). For (b|cd): l(c) <= l(d).
 
-generating libint library
-=================
+=============================================================================
+# generating libint library
+
 this will produce a tarball of libint library that is suitable for independent distribution (it will have its own configure, etc.):
   1. make export
 
-compiling libint library
-=================
+=============================================================================
+# compiling libint library
+
 Compilation of the generated library is straightforward:
   1. Unpack the library: <tt>tar -xvzf libint-2.x.y-stable.tgz</tt>
   2. <tt>cd libint-2.0.0-stable</tt>
@@ -69,8 +76,9 @@ It is <b>very important</b> to use the C++ compiler and compiler options that ar
 
 Other important configure flags are described in the next section.
 
-libint library configure options
-=================
+=============================================================================
+# libint library configure options
+
 Besides --prefix and CXX and CXXFLAGS, the following configure options may be necessary/useful:
 
 * <b>--with-real-type=TYPE</b> specifies the data type used by the library. The default is "double" (double-precision floating-point real). The following values are also valid:
@@ -83,6 +91,16 @@ Besides --prefix and CXX and CXXFLAGS, the following configure options may be ne
 
 N.B. When SIMD data types are used by Libint, integral sets will be computed in sets of 2 (4). To activate support SIMD it may be necessary provide additional compiler flags -- please refer to your compiler documentation.
 
-using libint library
-=================
+=============================================================================
+# using libint library
+
 refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
+
+=============================================================================
+# platform-specific notes
+
+## mac
+* Apple clang++ and <a href="http://www.macports.org/">MacPorts</a> g++ (4.8) both work with -std=c++11 flag
+* MacPorts gmp package works fine
+
+## linux
