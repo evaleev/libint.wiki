@@ -104,3 +104,15 @@ refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginn
 * MacPorts gmp package works fine
 
 ## linux
+
+=============================================================================
+# program-specific notes
+
+## mpqc
+
+## gamess
+
+## orca
+
+## bagel
+
