@@ -120,5 +120,6 @@ refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginn
 
 ## bagel
 * standard configuration: <tt>'--with-max-am=4' '--with-eri3-max-am=6' '--with-eri2-max-am=6' '--enable-eri3=1' '-enable-eri=1' '--enable-eri2=1' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=bagel'</tt>
+* if you want to use spherical Gaussians only add: <tt>'--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt> (some tests may fail)
 * It appears that on a Mac Libint and BAGEL must be either both static or both shared (2/3/2014)
 
