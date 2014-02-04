@@ -109,10 +109,16 @@ refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginn
 # program-specific notes
 
 ## mpqc
+* standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints'</tt>
 
 ## gamess
+* standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=gamess'</tt>
 
 ## orca
+* an up-to-date libint library is embedded in ORCA
+* standard configuration: <tt>'--enable-eri=2' '--enable-eri3=2' '--enable-eri2=2' '--with-max-am=7' '--with-opt-am=4' '--with-eri-max-am=7,4,3' '--with-eri-opt-am=4,3,2' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=orca' '--with-shell-set=orca' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt>
 
 ## bagel
+* standard configuration: <tt>'--with-max-am=4' '--with-eri3-max-am=6' '--with-eri2-max-am=6' '--enable-eri3=1' '-enable-eri=1' '--enable-eri2=1' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=bagel' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt>
+* It appears that on a Mac Libint and BAGEL must be either both static or both shared (2/3/2014)
 
