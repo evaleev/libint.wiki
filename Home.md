@@ -6,7 +6,7 @@ The primary reason to use libint compiler is to generate custom Libint libraries
 =============================================================================
 # prerequisites
 
-1. Robust C++ compiler with "some" C++0x support;
+1. Robust C++ compiler with "some" C++11 support;
 2. Recent <a href="http://www.boost.org/">boost</a> library;
 3. Recent <a href="http://gmplib.org/">GMP</a> library, including C++ support;
 4. (optional) Recent <a href="http://mpfr.org/">MPFR</a> library for high-precision (>64bit) testing of the computed integrals;
