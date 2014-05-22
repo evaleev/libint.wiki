@@ -60,14 +60,14 @@ supported.
 # generating libint library
 
 this will produce a tarball of libint library that is suitable for independent distribution (it will have its own configure, etc.):
-  1. make export
+  1. `make export`
 
 =============================================================================
 # compiling libint library
 
 Compilation of the generated library is straightforward:
   1. Unpack the library: <tt>tar -xvzf libint-2.x.y-stable.tgz</tt>
-  2. <tt>cd libint-2.0.0-stable</tt>
+  2. <tt>cd libint-2.x.y-stable</tt>
   3. <tt>./configure --prefix=.... CXX=... CXXFLAGS=....</tt>
   4. <tt>make</tt>
   5. <tt>make install</tt>
@@ -81,15 +81,21 @@ Other important configure flags are described in the next section.
 
 Besides --prefix and CXX and CXXFLAGS, the following configure options may be necessary/useful:
 
-* <b>--with-real-type=TYPE</b> specifies the data type used by the library. The default is "double" (double-precision floating-point real). The following values are also valid:
-    * "float" -- single-precision floating-point number;
-    * "libint2::simd::VectorSSEDouble" -- vector of 2 packed doubles that can be used with SSE2 instructions available on all x86 platforms;
-    * "libint2::simd::VectorSSEFloat" -- vector of 4 packed floats that can be used with SSE instructions available on all x86 platforms;
-    * "libint2::simd::VectorAVXDouble" -- vector of 4 packed doubles that can be used with AVX instructions available on recent x86 hardware (Intel Sandy Bridge and AMD Bulldozer);
-    * "libint2::simd::VectorQPXDouble" -- vector of 4 packed doubles that can be used with QPX instructions available on recent PowerPC hardware (IBM Blue Gene/Q);
-    * "libint2::simd::VectorFP2Double" -- vector of 2 packed doubles that can be used with FP2 (Double Hummer) instructions available on older PowerPC hardware (IBM Blue Gene/P).
+* <b>--with-real-type=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate vectorized code. The following values are valid:
+    * `float` -- single-precision floating-point number;
+    * `libint2::simd::VectorAVXDouble` -- vector of 4 packed doubles that can be used with [AVX](http://en.wikipedia.org/wiki/Advanced_Vector_Extensions) instructions available on reasonably-modern x86 hardware (starting with Intel Sandy Bridge and AMD Bulldozer microarchitectures, available in processors since 2011);
+    * `libint2::simd::VectorSSEDouble` -- vector of 2 packed doubles that can be used with [SSE2](http://en.wikipedia.org/wiki/SSE2) instructions available on all x86 platforms, including those released before 2011;
+    * `libint2::simd::VectorSSEFloat`  -- vector of 4 packed floats that can be used with [SSE](http://en.wikipedia.org/wiki/Streaming_SIMD_Extensions) instructions available on all x86 platforms, including those released before 2011;
+    * `libint2::simd::VectorQPXDouble` -- vector of 4 packed doubles that can be used with QPX instructions available on recent PowerPC hardware (IBM Blue Gene/Q);
+    * `libint2::simd::VectorFP2Double` -- vector of 2 packed doubles that can be used with FP2 (Double Hummer) instructions available on older PowerPC hardware (IBM Blue Gene/P).
+With the exception of `float`, these are vector types implemented in Libint using compiler _intrinsics_, functions that translate directly into vector instructions. To use these vector types you may need to provide additional compiler flags that will enable support for vector instructions. For example, to enable support for AVX in Clang use the `-mavx` compiler flag. With Intel compiler use flag `-xHOST` to enable all vector instruction sets supported by the processor on which you are compiling.
 
-N.B. When SIMD data types are used by Libint, integral sets will be computed in sets of 2 (4). To activate support SIMD it may be necessary provide additional compiler flags -- please refer to your compiler documentation.
+**N.B.** It is also possible to use real vector types of [Agner Fog's vectorclass library](http://www.agner.org/optimize/#vectorclass), e.g. `Vec4d` and `Vec8f` for AVX. To use this library you need to add this to CPPFLAGS or CXXFLAGS: `-Ipath_to_vectorclass -DLIBINT2_HAVE_AGNER_VECTORCLASS` .
+
+## On SIMD vectorization
+SIMD vectorization is the crucial contributor to performance of a modern processor core. Libint code can typically hit up to 70% of FLOP peak on a scalar core, hence on a SIMD core divide that number by the vector length (4 for AVX in double precision). The situation is only going to get worse (accelerators already use 8- and 16-wide vector units, and future mainstream processors are likely to use 8-wide units also). Hence if your method spends significant portion of its time computing integrals start rewriting your code now.
+
+Vectorization of Libint is work in progress. However, by switching to AVX we see a factor of 2-2.5 speedup of the integrals kernels compared to scalar performance, thus we are optimistic that it will be possible to attain 50% of peak on AVX hardware. It is clear that significant reorganization of the manner in which integrals are computed and digested is involved, but these costs are unavoidable.
 
 =============================================================================
 # using libint library
@@ -122,4 +128,3 @@ refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginn
 * standard configuration: <tt>'--with-max-am=4' '--with-eri3-max-am=6' '--with-eri2-max-am=6' '--enable-eri3=1' '-enable-eri=1' '--enable-eri2=1' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=bagel'</tt>
 * if you want to use spherical Gaussians only add: <tt>'--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt> (some tests may fail)
 * It appears that on a Mac Libint and BAGEL must be either both static or both shared (2/3/2014)
-
