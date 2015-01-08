@@ -116,7 +116,8 @@ refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginn
 # program-specific notes
 
 ## mpqc
-* standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints'</tt>
+* standard configuration: <tt>'--enable-eri=0' '--disable-1body' '--with-max-am=7' '--with-opt-am=4' '--enable-unrolling=1296' '--enable-generic-code' '--enable-contracted-ints'</tt>
+* configuration prior to Jan. 8, 2015: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints'</tt>
 
 ## gamess
 * standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=gamess'</tt>
