@@ -15,8 +15,9 @@ This document describes the features of the C++ libint interface. To get a quick
 =============================================================================
 # prerequisites
 
-1. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library
-2. libint _library_; to get started you could try [this library]()
+1. C++ compiler that supports C++11 standard. C++11 standard is the second most recent C++ international standard for C++, hence most modern compilers support it. You will need to use `-std=c++11` or `-std=c++0x` compiler flag to turn this support on.
+2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library]() . You will need to specify location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
+3. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library. Download, unpack, and pass the location to the compiler (`-I/path/to/eigen/directory`).
 
 =============================================================================
 # quick tour of API
@@ -24,17 +25,37 @@ This document describes the features of the C++ libint interface. To get a quick
 to compute integrals you need to
 
 1. include `libint2.hpp` header
-2. create a basis set object (potentially, more than one if you are doing, for example, density-fitting)
-3. create an integral engine
-4. iterate over shell tuples (shell sets), compute integrals, and digest them (store, contract, print, etc.)
+2. bootstrap libint (this step initializes some internal data)
+3. create a basis set object (potentially, more than one if you are doing, for example, density-fitting)
+4. create an integral engine
+5. iterate over shell tuples (shell sets), compute integrals, and digest them (store, contract, print, etc.)
+
+## boostrap libint
+
+To bootstrap libint call `init()`. When you are done, call `finalize()`. Both of these functions (and other libint-specific classes) live in namespace `libint2`:
+
+```c++
+#include <libint2.hpp>
+
+int main(int argc, char* argv[]) {
+
+  libint2::init(); // safe to use libint now
+
+  // all other code snippets go here
+
+  libint2::finalize(); // stop using libint after this
+
+  return 0;
+}
+```
+
+P.S. It's a good idea to wrap these calls in a singleton class.
 
 ## create basis set
 
 Here's how to create a basis set object using the built-in basis set library
 
 ```c++
-#include <libint2.hpp> // from now on will omit this
-
 std::string xyzfilename = "/path/to/input_dot_xyz_file"; // see XYZ format description at http://en.wikipedia.org/wiki/XYZ_file_format
 std::ifstream input_file(xyzfilename);
 std::vector<libint2::Atom> atoms = read_dotxyz(input_file);
@@ -42,7 +63,7 @@ std::vector<libint2::Atom> atoms = read_dotxyz(input_file);
 libint2::BasisSet obs("cc-pVDZ", atoms);
 ```
 
-Think of `libint2::BasisSet` as a slightly decorated `std::vector<libint2::Shell>`. See how to construct a basis set directly in `tests/hartree-fock/hartree-fock.cc` .
+Think of `libint2::BasisSet` as a slightly decorated `std::vector<libint2::Shell>`. See how to construct shells directly in `tests/hartree-fock/hartree-fock.cc` .
 
 ## create integral engine
 
@@ -57,13 +78,13 @@ libint2::OneBodyEngine onebody_engine(libint2::OneBodyEngine::overlap, // will c
                                      );
 ```
 
+Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
+
 Making engines for other types of one-body integrals may require additional parameters to define the operator. For example, nuclear attraction integrals (integrals of the Coulomb potential due to the point charges) need to know where the charges are located:
 
 ```C++
-libint2::OneBodyEngine onebody_engine(libint2::OneBodyEngine::nuclear, // will compute nuclear attraction ints
-                                      obs.max_nprim(), // max # of primitives in shells this engine will accept
-                                      obs.max_l()      // max angular momentum of shells this engine will accept
-                                     );
+libint2::OneBodyEngine onebody_engine2(libint2::OneBodyEngine::nuclear, // will compute nuclear attraction ints
+                                       obs.max_nprim(), obs.max_l());
 onebody_engine.set_q(atoms); // atoms specifies the charges
 ```
 
@@ -72,7 +93,80 @@ the integral kernel type. For example, two-electron repulsion ints engine:
 
 ```C++
 typedef libint2::TwoBodyEngine<libint2::Coulomb> coulomb_engine_t;
-coulomb_engine_t twobody_engine(obs.max_nprim(), // max # of primitives in shells this engine will accept
-                                obs.max_l()      // max angular momentum of shells this engine will accept
+coulomb_engine_t twobody_engine(obs.max_nprim(), obs.max_l() );
+```
+
+Actually, the constructor for `TwoBodyEngine` class takes additional parameters, but all of them have
+default values:
+```C++
+typedef libint2::TwoBodyEngine<libint2::Coulomb> coulomb_engine_t;
+coulomb_engine_t twobody_engine(obs.max_nprim(), obs.max_l(),
+                                0,  // order of geometrical derivatives;
+                                    // 0 = compute regular integrals (default)
+                                    // 1 = compute first-order derivative integrals
+                                    // only regular derivatives are supported at the moment
+                                std::numeric_limits<double>::epsilon() // target precision of the integrals
+                                                                       // default = as close to machine precision as possible
                                );
 ```
+
+Several other kernel types are supported, all of these appear in explicitly correlated methods. For example,
+to compute integrals over a linear combination of Gaussian-Type Geminals (GTG), _f(r12) = 0.1 exp(-0.2 r12) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
+```C++
+typedef libint2::TwoBodyEngine<libint2::cGTG> contracted_gtg_engine_t;
+std::vector<std::pair<double,double>> cgtg_params{{0.1,0.2}, {-0.3,0.4}, {0.5, 0.6}};
+contracted_gtg_engine_t twobody_engine2(obs.max_nprim(), obs.max_l(),
+                                        0, std::numeric_limits<double>::epsilon(),
+                                        cgtg_params // geminal parameters
+                                       );
+```
+
+Other kernel types are used similarly:
+```C++
+typedef libint2::TwoBodyEngine<libint2::cGTG_times_Coulomb> cgtg_coulomb_engine_t;
+cgtg_coulomb_engine_t twobody_engine3(obs.max_nprim(), obs.max_l(),
+                                      0, std::numeric_limits<double>::epsilon(),
+                                      cgtg_params);
+typedef libint2::TwoBodyEngine<libint2::DelcGTG_square> delcgtg2_engine_t;
+delcgtg2_engine_t twobody_engine4(obs.max_nprim(), obs.max_l(),
+                                  0, std::numeric_limits<double>::epsilon(),
+                                  cgtg_params);
+```
+
+## compute integrals
+
+Using the engines to compute integrals is trivial. Here's how to compute the entire set of one electron integrals:
+
+```C++
+
+auto shell2bf = obs.shell2bf(); // maps shell index to basis function index
+                                // shell2bf[0] = index of the first basis function in shell 0
+                                // shell2bf[1] = index of the first basis function in shell 1
+                                // ...
+
+for(auto s1=0; s1!=obs.size(); ++s1) {
+  for(auto s2=0; s2!=obs.size(); ++s2) {
+
+    std::cout << "compute shell set {" << s1 << "," << s2 << "} ... ";
+    const auto* ints_shellset = onebody_engine2.compute(obs[s1], obs[s2]);
+    std::cout << "done" << std::endl;
+
+    auto bf1 = shell2bf[s1];  // first basis function in first shell
+    auto n1 = obs[s1].size(); // number of basis functions in first shell
+    auto bf2 = shell2bf[s2];  // first basis function in second shell
+    auto n2 = obs[s2].size(); // number of basis functions in second shell
+
+    // integrals are packed into ints_shellset in row-major (C) form
+    // this iterates over integrals in this order
+    for(auto f1=0; f1!=n1; ++f1)
+      for(auto f2=0; f2!=n2; ++f2)
+        std::cout << "  " << bf1+f1 << " " << bf2+f2 << " " << ints_shellset[f1*n2+f2] << std::endl;
+  }
+}
+```
+
+`TwoBodyEngine` objects are used similarly.
+
+## thread-safety
+
+Integral engines are not thread-safe, i.e. their non-const member functions, such as `compute()` cannot be simultaneously executed from multiple threads. Therefore the user should create one engine per each thread. This topic is outside the scope of this guide. Refer to `tests/hartree-fock/hartree-fock++.cc` for the examples of how to write parallel code using the libint C++ interface.
