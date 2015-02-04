@@ -5,7 +5,7 @@ Before you read on:
 
 1. If you want to know how to _generate_ a libint _library_ using the libint _compiler_ read on (note that many codes using libint, e.g. orca and mpqc, already include an appropriately configured libint library and you do not need to generate it yourself)
 2. If you want to know how to _use_ a libint library in your code:
-  1. if you use C++11 or later (strongly recommended): read [this]() instead.
+  1. if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-C---interface) instead.
   2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
 
 =============================================================================
@@ -110,7 +110,7 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 =============================================================================
 # using libint library
 
-1. if you use C++11 or later (strongly recommended): read [this]() instead.
+1. if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-C---interface) instead.
 2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
 =============================================================================
