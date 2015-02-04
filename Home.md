@@ -1,4 +1,14 @@
 =============================================================================
+# libint compiler vs library
+
+Before you read on:
+
+1. If you want to know how to _generate_ a libint _library_ using the libint _compiler_ read on (note that many codes using libint, e.g. orca and mpqc, already include an appropriately configured libint library and you do not need to generate it yourself)
+2. If you want to know how to _use_ a libint library in your code:
+  1. if you use C++11 or later (strongly recommended): read [this]() instead.
+  2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
+
+=============================================================================
 # why use the libint compiler
 
 The primary reason to use libint compiler is to generate custom Libint libraries. Most advanced customization, such as implementation of new integral types, recurrence relations, and computation strategies, will require making changes to the compiler. If you are interested in working on the compiler code please consider consulting with one of Libint authors, if possible, to avoid duplication of effort.
@@ -92,7 +102,7 @@ With the exception of `float`, these are vector types implemented in Libint usin
 
 **N.B.** It is also possible to use real vector types of [Agner Fog's vectorclass library](http://www.agner.org/optimize/#vectorclass), e.g. `Vec4d` and `Vec8f` for AVX. To use this library you need to add this to CPPFLAGS or CXXFLAGS: `-Ipath_to_vectorclass -DLIBINT2_HAVE_AGNER_VECTORCLASS` . On OS X we only succeeded in using this library with a recent GNU C++ compiler, not with Clang.
 
-## On SIMD vectorization
+## on SIMD vectorization
 SIMD vectorization is the crucial contributor to performance of a modern processor core. Libint code can typically hit up to 70% of FLOP peak on a scalar core, hence on a SIMD core divide that number by the vector length (4 for AVX in double precision). The situation is only going to get worse (accelerators already use 8- and 16-wide vector units, and future mainstream processors are likely to use 8-wide units also). Hence if your method spends significant portion of its time computing integrals start rewriting your code now.
 
 Vectorization of Libint is work in progress. However, by switching to AVX we see a factor of 2-2.5 speedup of the integrals kernels compared to scalar performance, thus we are optimistic that it will be possible to attain 50% of peak on AVX hardware. It is clear that significant reorganization of the manner in which integrals are computed and digested is involved, but these costs are unavoidable.
@@ -100,7 +110,8 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 =============================================================================
 # using libint library
 
-refer to <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
+1. if you use C++11 or later (strongly recommended): read [this]() instead.
+2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
 =============================================================================
 # platform-specific notes
