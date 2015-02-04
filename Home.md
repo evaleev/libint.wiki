@@ -25,10 +25,9 @@ Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</t
 # compiling libint compiler
 
 1. enter the top source directory
-2. <tt>aclocal -I lib/autoconf</tt>
-3. <tt>autoconf</tt>
-4. make a separate directory where you will build the compiler (<b>WARNING</b>: BUILD DIRECTORY CANNOT BE LOCATED WITHIN THE SOURCE TREE), and <tt>cd</tt> that directory
-5. run <tt>configure</tt> script with appropriate configure command-line options (see the next section for more info). All available options can be listed as such: <tt>[libint_srcdir]/configure --help</tt>. Some information can be passed to configure via standard environmental variables:
+2. <tt>./autogen.sh</tt>
+3. make a separate directory where you will build the compiler (<b>WARNING</b>: BUILD DIRECTORY CANNOT BE LOCATED WITHIN THE SOURCE TREE), and <tt>cd</tt> that directory
+4. run <tt>configure</tt> script with appropriate configure command-line options (see the next section for more info). All available options can be listed as such: <tt>[libint_srcdir]/configure --help</tt>. Some information can be passed to configure via standard environmental variables:
     1. CPPFLAGS can be used if the boost library is not in the default compiler search path, e.g. <tt>/path/to/libint/source/configure CPPFLAGS='-I/path/to/boost'</tt>.
     2. CXX can be used to specify the C++ compiler.
     3. CXXFLAGS can be used to specify the C++ compiler flags.
