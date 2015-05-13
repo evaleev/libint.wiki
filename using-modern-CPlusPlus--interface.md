@@ -78,14 +78,26 @@ libint2::OneBodyEngine onebody_engine(libint2::OneBodyEngine::overlap, // will c
                                      );
 ```
 
+The first parameter to the constructor of `OneBodyEngine` is a value of `OneBodyEngine::operator_type` type that specifies the operator (or operator set; see below) that the engine will evaluate. The currently supported values are `OneBodyEngine::overlap` (overlap integrals), `OneBodyEngine::kinetic` (kinetic energy), `OneBodyEngine::nuclear` (Coulomb potential due to point charges), `OneBodyEngine::emultipole1` (overlap + electric dipole) and `OneBodyEngine::emultipole2` (operators in `emultipole1` + Cartesian electric quadrupole).
+
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
-Making engines for other types of one-body integrals may require additional parameters to define the operator. For example, nuclear attraction integrals (integrals of the Coulomb potential due to the point charges) need to know where the charges are located:
+The fourth parameter to the constructor (not shown) is the order of geometrical derivatives. This feature is not ready for production use yet.
+
+Making engines for some types of one-body integrals may require additional parameters to define the operator. For example, nuclear attraction integrals (integrals of the Coulomb potential due to the point charges) need to know where the charges are located:
 
 ```C++
 libint2::OneBodyEngine onebody_engine2(libint2::OneBodyEngine::nuclear, // will compute nuclear attraction ints
                                        obs.max_nprim(), obs.max_l());
-onebody_engine.set_q(atoms); // atoms specifies the charges
+onebody_engine.set_params(atoms); // atoms specifies the charge and position of each nucleus
+```
+
+Another example are electric (Cartesian) multipole integrals: one must specify the origin of the multipole expansion. The origin is just an `std::array<double,3>` containing the x, y, and z coordinates:
+
+```C++
+libint2::OneBodyEngine emultipole1_engine(libint2::OneBodyEngine::emultipole1, // will compute overlap + electric dipole moments
+                                          obs.max_nprim(), obs.max_l());
+emultipole1_engine.set_params(std::array<double,3>{2.0, 3.0, 4.0}); // use x=2,y=3,z=4 as the multipole origin
 ```
 
 Making engines for _two_-body integrals is equally simple, except the engine type is now parametrized by
@@ -165,7 +177,39 @@ for(auto s1=0; s1!=obs.size(); ++s1) {
 }
 ```
 
-`TwoBodyEngine` objects are used similarly.
+Each call to `OneBodyEngine::compute` returns a shell-block of integrals, packed into a linear array. Computing one-shell-block-at-a-time is done for the sake of efficiency.
+
+What about dipole integrals, for example? Calling `compute` method on `emultipole1_engine` will return multiple (namely, _four_) consecutive shell blocks, one block per corresponding operator in the integral
+set computed by that engine. The 4 shell blocks correspond to (in order) overlap, x-dipole, y-dipole, and z-dipole operators. Here's a code snippet that shows how to digest the integrals:
+```C++
+for(auto s1=0; s1!=obs.size(); ++s1) {
+  for(auto s2=0; s2!=obs.size(); ++s2) {
+
+    std::cout << "compute shell set {" << s1 << "," << s2 << "} ... ";
+    const auto* ints_shellset = emultipole1_engine.compute(obs[s1], obs[s2]);
+    std::cout << "done" << std::endl;
+
+    auto bf1 = shell2bf[s1];  // first basis function in first shell
+    auto n1 = obs[s1].size(); // number of basis functions in first shell
+    auto bf2 = shell2bf[s2];  // first basis function in second shell
+    auto n2 = obs[s2].size(); // number of basis functions in second shell
+
+    const auto* overlap_shellset = ints_shellset + n1*n2;
+    const auto* edipole_x_shellset = overlap_shellset + n1*n2;
+    const auto* edipole_y_shellset = edipole_x_shellset + n1*n2;
+    const auto* edipole_z_shellset = edipole_y_shellset + n1*n2;
+    std::cout << "e.g. z dipole integrals:" << std::endl;
+    for(auto f1=0; f1!=n1; ++f1)
+      for(auto f2=0; f2!=n2; ++f2)
+        std::cout << "  " << bf1+f1 << " " << bf2+f2 << " " << edipole_z_shellset[f1*n2+f2] << std::endl;
+  }
+}
+```
+Computing shell-blocks of multiple related operators is again done for the sake of efficiency.
+
+Similarly, an engine constructed with `OneBodyEngine::emultipole2` will return _10_ shell blocks at a time. The first 4 are the same as in the `emultipole1` case, followed by the 6 Cartesian quadrupole integrals: xx, xy, xz, yy, yz, and zz.
+
+`TwoBodyEngine` objects are used similarly. More notes to come soon.
 
 ## thread-safety
 
