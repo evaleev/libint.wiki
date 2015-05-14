@@ -2,10 +2,10 @@
 # intro
 
 libint library provides 2 types of interfaces:
-1. low-level, i.e. intended for use from any native language, including Fortran77. This is intended for experts who want to integrate libint library deeply ... it is the only way to get the highest possible performance with libint!
-2. high-level based on "modern C++" (C++11 or higher); this API is intended for non-expert use. It is still very efficient, but some optimization are simply not possible due to the tension between performance and easy-to-use interface.
+1. low-level, i.e. intended for use from any native language, including Fortran77. This is intended for experts who want to integrate libint library's advanced features (like vectorization) and/or want to squeeze the last drop of performance from libint.
+2. high-level based on "modern C++" (C++11 or higher); this API is intended for use by everyone except the few obsessed souls. It is still very efficient, but some optimizations are simply not possible due to the tension between performance and easy-to-use interface. It also does not expose ALL functionality of libint at the moment.
 
-The easiest way to get started with libint is to use its "modern C++" interface. Even if you are not a C++ programmer, this is the recommended way forward.
+The easiest (and best for 99.9% of users) way to get started with libint is to use its "modern C++" interface. Even if you are not a C++ programmer, this is the recommended way forward.
 
 This document describes the features of the C++ libint interface. To get a quick feel the interface see:
 
@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
 
   // all other code snippets go here
 
-  libint2::finalize(); // stop using libint after this
+  libint2::finalize(); // do not use libint after this
 
   return 0;
 }
@@ -63,7 +63,7 @@ std::vector<libint2::Atom> atoms = read_dotxyz(input_file);
 libint2::BasisSet obs("cc-pVDZ", atoms);
 ```
 
-Think of `libint2::BasisSet` as a slightly decorated `std::vector<libint2::Shell>`. See how to construct shells directly in `tests/hartree-fock/hartree-fock.cc` .
+Think of `libint2::BasisSet` as a slightly decorated `std::vector<libint2::Shell>`. This means that you can manipulate it as a `std::vector` directly, e.g. append shells, reorder shells, sort shells, etc. `libint2::BasisSet` exists to make basis set construction easier (e.g. by reading standard basis sets from a stash accompanying libint). However it is very easy to construct shells and basis sets directly, as shown in `tests/hartree-fock/hartree-fock.cc` .
 
 ## create integral engine
 
@@ -92,7 +92,7 @@ libint2::OneBodyEngine onebody_engine2(libint2::OneBodyEngine::nuclear, // will 
 onebody_engine.set_params(atoms); // atoms specifies the charge and position of each nucleus
 ```
 
-Another example are electric (Cartesian) multipole integrals: one must specify the origin of the multipole expansion. The origin is just an `std::array<double,3>` containing the x, y, and z coordinates:
+Another example are electric (Cartesian) multipole integrals. The default is to use the origin, (0,0,0), to define the multipole expansion. If a different point is to be used for the multipole expansion its Cartesian coordinates must be provided, as an `std::array<double,3>`, via `set_params`:
 
 ```C++
 libint2::OneBodyEngine emultipole1_engine(libint2::OneBodyEngine::emultipole1, // will compute overlap + electric dipole moments
@@ -100,8 +100,7 @@ libint2::OneBodyEngine emultipole1_engine(libint2::OneBodyEngine::emultipole1, /
 emultipole1_engine.set_params(std::array<double,3>{2.0, 3.0, 4.0}); // use x=2,y=3,z=4 as the multipole origin
 ```
 
-Making engines for _two_-body integrals is equally simple, except the engine type is now parametrized by
-the integral kernel type. For example, two-electron repulsion ints engine:
+Making engines for _two_-body integrals is equally simple, except the engine _type_ is a template class  parametrized by the integral kernel type (this may change before the API is finalized). For example, two-electron repulsion ints engine:
 
 ```C++
 typedef libint2::TwoBodyEngine<libint2::Coulomb> coulomb_engine_t;
@@ -205,7 +204,7 @@ for(auto s1=0; s1!=obs.size(); ++s1) {
   }
 }
 ```
-Computing shell-blocks of multiple related operators is again done for the sake of efficiency.
+Computing shell-blocks of multiple related operators together is again done for the sake of efficiency.
 
 Similarly, an engine constructed with `OneBodyEngine::emultipole2` will return _10_ shell blocks at a time. The first 4 are the same as in the `emultipole1` case, followed by the 6 Cartesian quadrupole integrals: xx, xy, xz, yy, yz, and zz.
 
