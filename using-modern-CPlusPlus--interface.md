@@ -78,7 +78,7 @@ libint2::OneBodyEngine onebody_engine(libint2::OneBodyEngine::overlap, // will c
                                      );
 ```
 
-The first parameter to the constructor of `OneBodyEngine` is a value of `OneBodyEngine::operator_type` type that specifies the operator (or operator set; see below) that the engine will evaluate. The currently supported values are `OneBodyEngine::overlap` (overlap integrals), `OneBodyEngine::kinetic` (kinetic energy), `OneBodyEngine::nuclear` (Coulomb potential due to point charges), `OneBodyEngine::emultipole1` (overlap + electric dipole) and `OneBodyEngine::emultipole2` (operators in `emultipole1` + Cartesian electric quadrupole).
+The first parameter to the constructor of `OneBodyEngine` is a value of `OneBodyEngine::operator_type` type that specifies the operator (or operator set; see below) that the engine will evaluate. The currently supported values are `OneBodyEngine::overlap` (overlap integrals), `OneBodyEngine::kinetic` (kinetic energy), `OneBodyEngine::nuclear` (Coulomb potential due to point charges), `OneBodyEngine::emultipole1` (overlap + electric dipole), `OneBodyEngine::emultipole2` (operators in `emultipole1` + Cartesian electric quadrupole), and `OneBodyEngine::emultipole3` (operators in `emultipole2` + Cartesian electric octupole).
 
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
