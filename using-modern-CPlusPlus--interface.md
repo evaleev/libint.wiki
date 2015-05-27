@@ -125,7 +125,7 @@ Several other kernel types are supported, all of these appear in explicitly corr
 to compute integrals over a linear combination of Gaussian-Type Geminals (GTG), _f(r12) = 0.1 exp(-0.2 r12) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
 ```C++
 typedef libint2::TwoBodyEngine<libint2::cGTG> contracted_gtg_engine_t;
-std::vector<std::pair<double,double>> cgtg_params{{0.1,0.2}, {-0.3,0.4}, {0.5, 0.6}};
+std::vector<std::pair<double,double>> cgtg_params{{0.2,0.1}, {0.4,-0.3}, {0.6, 0.5}};
 contracted_gtg_engine_t twobody_engine2(obs.max_nprim(), obs.max_l(),
                                         0, std::numeric_limits<double>::epsilon(),
                                         cgtg_params // geminal parameters
