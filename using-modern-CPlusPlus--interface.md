@@ -65,6 +65,15 @@ libint2::BasisSet obs("cc-pVDZ", atoms);
 
 Think of `libint2::BasisSet` as a slightly decorated `std::vector<libint2::Shell>`. This means that you can manipulate it as a `std::vector` directly, e.g. append shells, reorder shells, sort shells, etc. `libint2::BasisSet` exists to make basis set construction easier (e.g. by reading standard basis sets from a stash accompanying libint). However it is very easy to construct shells and basis sets directly, as shown in `tests/hartree-fock/hartree-fock.cc` .
 
+`libint2::BasisSet` uses assumes that all shells of angular momentum > 1 are solid harmonics Gaussians, with few exceptions as denoted in [Gaussian09 manual](http://www.gaussian.com/g_tech/g_ur/m_basis_sets.htm). It is trivial to adjust the type of shells after constructing the basis; the following example shows how to force the use cc-pVTZ basis with Cartesian shells for all d functions:
+
+```c++
+libint2::BasisSet obs("cc-pVTZ", atoms);
+for(auto& shell: obs)
+  for(auto& contraction: shell.contr)
+    if (contraction.l == 2) contraction.pure = false;
+```
+
 ## create integral engine
 
 Here's how to create a one-body integral engine for computing overlap integrals:
