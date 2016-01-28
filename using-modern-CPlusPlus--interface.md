@@ -74,6 +74,13 @@ for(auto& shell: obs)
     if (contraction.l == 2) contraction.pure = false;
 ```
 
+or even simpler:
+
+```c++
+libint2::BasisSet obs("cc-pVTZ", atoms);
+obs.set_pure(false); // use cartesian gaussians
+```
+
 ## create integral engine
 
 Here's how to create a one-body integral engine for computing overlap integrals:
