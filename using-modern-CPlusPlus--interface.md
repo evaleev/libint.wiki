@@ -58,7 +58,7 @@ Here's how to create a basis set object using the built-in basis set library
 ```c++
 std::string xyzfilename = "/path/to/input_dot_xyz_file"; // see XYZ format description at http://en.wikipedia.org/wiki/XYZ_file_format
 std::ifstream input_file(xyzfilename);
-std::vector<libint2::Atom> atoms = read_dotxyz(input_file);
+std::vector<libint2::Atom> atoms = libint2::read_dotxyz(input_file);
 
 libint2::BasisSet obs("cc-pVDZ", atoms);
 ```
