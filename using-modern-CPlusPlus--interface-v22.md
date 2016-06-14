@@ -1,0 +1,342 @@
+=============================================================================
+# intro
+
+libint library provides 2 types of interfaces:
+
+1. low-level, i.e. intended for use from any native language, including Fortran77. This is intended for experts who want to integrate libint library's advanced features (like vectorization) and/or want to squeeze the last drop of performance from libint.
+2. high-level based on "modern C++" (C++11 or higher); this API is intended for use by everyone except the few obsessed souls. It is still very efficient, but some optimizations are simply not possible due to the tension between performance and easy-to-use interface. It also does not expose ALL functionality of libint at the moment.
+
+The easiest (and recommended!) way to use libint is via the "modern C++" interface. Even if you are not a C++ programmer, this is the way to go.
+
+This document describes the features of the C++ libint interface. To get a quick feel the interface see:
+
+1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
+2. a more elaborate (shared-memory) parallel closed-shell Hartree-Fock energy code with efficiency comparable to production codes (also includes analytic force and hessian as of version 2.2.0): `tests/hartree-fock/hartree-fock++.cc`
+
+=============================================================================
+# prerequisites
+
+1. C++ compiler that supports C++11 standard. C++11 standard is the second most recent C++ international standard for C++, hence most modern compilers support it. You will need to use `-std=c++11` or `-std=c++0x` compiler flag to turn this support on.
+2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.2.0/libint-2.2.0.tgz) . You will need to specify location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
+3. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library. Download, unpack, and pass the location to the compiler (`-I/path/to/eigen/directory`).
+
+=============================================================================
+# quick tour of API
+
+to compute integrals you need to
+
+1. include `libint2.hpp` header
+2. bootstrap libint (this step initializes some internal data)
+3. create a basis set object (potentially, more than one if you are doing, for example, density-fitting)
+4. create an integral engine
+5. iterate over shell tuples (shell sets), compute integrals, and digest them (store, contract, print, etc.)
+
+## boostrap libint
+
+To bootstrap libint call `initialize()` (NB prior to 2.2 it was called `init()`). When you are done, call `finalize()`. Both of these functions (and other libint-specific classes) live in namespace `libint2`:
+
+```c++
+#include <libint2.hpp>
+
+int main(int argc, char* argv[]) {
+  libint2::initialize();  // safe to use libint now
+
+  // all other code snippets go here
+
+  libint2::finalize();  // do not use libint after this
+
+  // can repeat the libint2::initialize() ... finalize() cycle as many times as
+  // necessary
+
+  return 0;
+}
+```
+
+For brevity I will omit `libint2::` and `std::`: this assumes you added `using namespace libint2;` and `using namespace std;` (NB this is not a good idea to do in global scope in C++ header files).
+
+## create basis set
+
+Here's how to create a basis set object using the built-in basis set library
+
+```c++
+// #include <fstream>, <string>, and <vector>
+
+string xyzfilename = "/path/to/input_dot_xyz_file"; // see XYZ format description at http://en.wikipedia.org/wiki/XYZ_file_format
+ifstream input_file(xyzfilename);
+vector<Atom> atoms = read_dotxyz(input_file);
+
+BasisSet obs("cc-pVDZ", atoms);
+```
+
+Think of `BasisSet` as a slightly decorated `std::vector<Shell>`. This means that you can manipulate it as a `std::vector` directly, e.g. append shells, reorder shells, sort shells, etc. For example, here's how to sort shells by their angular momenta:
+
+```c++
+// #include <algorithm> and <iterator>
+
+// print out the original basis
+std::copy(begin(obs), end(obs),
+          std::ostream_iterator<Shell>(std::cout, "\n"));
+
+// stable sort preserves the original order where possible
+stable_sort(begin(obs), end(obs),
+          [](const Shell& a, const Shell& b){
+            return a.contr[0].l < b.contr[0].l;
+          });
+          
+// print out the resorted basis
+std::copy(begin(obs), end(obs),
+          std::ostream_iterator<Shell>(std::cout, "\n"));
+```
+
+NB this example assumes a basis set with segmented or simple general contraction scheme, where each shell has contractions of 1 angular momentum only. Note that the SP shells in
+Pople-style basis sets are split to make a segmented basis.
+
+`BasisSet` exists to make basis set construction easier (e.g. by reading standard basis sets from a basis set stash accompanying libint). However C++11's uniform initialization syntax makes it very easy to construct shells and basis sets directly, as shown in `tests/hartree-fock/hartree-fock.cc` .
+
+`BasisSet` uses assumes that all shells of angular momentum > 1 are solid harmonics Gaussians, with few exceptions as denoted in [Gaussian09 manual](http://www.gaussian.com/g_tech/g_ur/m_basis_sets.htm). It is trivial to adjust the type of shells after constructing the basis; the following example shows how to force the use cc-pVTZ basis with Cartesian shells for all d functions:
+
+```c++
+BasisSet obs("cc-pVTZ", atoms);
+for(auto& shell: obs)  // NB range-based for
+  for(auto& contraction: shell.contr)
+    if (contraction.l == 2) contraction.pure = false;
+```
+
+or even simpler:
+
+```c++
+BasisSet obs("cc-pVTZ", atoms);
+obs.set_pure(false); // use cartesian gaussians
+```
+
+## create integral engine
+
+Prior to version 2.2 libint provided separate engine types for 1-body (`OneBodyEngine`) and 2-body (`TwoBodyEngine`) operators. No longer: a single engine type (`Engine`) handles all integrals. Here's how to create an integral engine for computing overlap integrals:
+
+```C++
+Engine s_engine(Operator::overlap,  // will compute overlap ints
+                obs.max_nprim(),    // max # of primitives in shells this engine will accept
+                obs.max_l()         // max angular momentum of shells this engine will accept
+               );
+```
+
+The first parameter to the constructor of `Engine` is a value of `enum class Operator` type that specifies the operator (actually, a _set_ of one or more operators; see below) that the engine will evaluate. The currently supported values are:
+
+- `Operator::overlap`: overlap;
+- `Operator::kinetic`: kinetic energy;
+- `Operator::nuclear`: Coulomb potential due to point charges;
+- `Operator::emultipole1`: overlap + 3 components, {x, y, z}, of the (Cartesian) electric dipole operator;
+- `Operator::emultipole2`: operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator;
+- `Operator::emultipole3`: operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator;
+- `Operator::delta`: two-body delta function, $\delta(\vec{r}_1 - \vec{r}_2)$;
+- `Operator::coulomb`: two-body Coulomb;
+- `Operator::cgtg`: contracted Gaussian geminal;
+- `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
+- `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
+
+Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
+
+In this example only 3 parameters are provided to the constructor; these parameters do not have
+defaults and can always be specified. Several more parameters can be set to non-default values. The most important is the fourth parameter that specifies the order of geometrical derivatives. Its default value is 0, i.e. the engine will compute non-differentiated integrals by default. The maximum allowed value is 2 (can be increased, if needed: please contact the developer). Other defaulted parameters will be illustrated below.
+
+Making engines for some types of integrals may require additional parameters to define the operator. For example, nuclear attraction integrals (integrals of the Coulomb potential due to the point charges) need to know where the charges are located. This information can be
+provided to the constructor, or by using `Engine::set_params()` method:
+
+```C++
+// this engine will compute nuclear attraction ints
+// by default there are no charges
+Engine v_engine(Operator::nuclear,
+                obs.max_nprim(), obs.max_l());
+v_engine.set_params(make_point_charges(atoms));  // convert `atoms` to point charges
+                                                 // classical charges in QM/MM need extra work
+```
+
+Another example are electric (Cartesian) multipole integrals. The default is to use the origin, (0,0,0), to define the multipole expansion. If a different point is to be used for the multipole expansion its Cartesian coordinates must be provided, as an `array<double,3>`, via `set_params`:
+
+```C++
+Engine mu_engine(Operator::emultipole1, // will compute overlap + electric dipole moments
+                 obs.max_nprim(), obs.max_l());
+mu_engine.set_params(array<double,3>{2.0, 3.0, 4.0}); // use x=2,y=3,z=4 as the multipole origin
+```
+
+Making engines for _two_-body integrals is equally simple:
+
+```C++
+Engine eri_engine(Operator::coulomb, obs.max_nprim(), obs.max_l());
+```
+
+Several other kernel types are supported, all of these appear in explicitly correlated methods. For example, to compute integrals over a contracted Gaussian-Type Geminals (cGTG), _f(r12) = 0.1 exp(-0.2 r12) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
+```C++
+vector<pair<double,double>> cgtg_params{{0.2,0.1}, {0.4,-0.3}, {0.6, 0.5}};
+Engine cgtg_engine(Operator::cgtg, obs.max_nprim(), obs.max_l());
+cgtg_engine.set_params(cgtg_params);
+// an alternative is to provide operator params to ctor directly
+// but all ctor arguments preceeding params must be given explicitly:
+// Engine cgtg_engine(Operator::cgtg, obs.max_nprim(), obs.max_l(),
+//                    0,   // regular ints, i.e. not derivs
+//                    numeric_limits<double>::epsilon(),  // precision
+//                    cgtg_params);
+```
+
+Other kernel types derived from cGTG are used similarly:
+```C++
+Engine cgtg_coulomb_engine(obs.max_nprim(), obs.max_l());
+cgtg_coulomb_engine.set_params(cgtg_params);
+```
+
+## compute integrals
+
+Using the engines to compute integrals is trivial. Here's how to compute the entire set of
+overlap integrals:
+
+```C++
+
+auto shell2bf = obs.shell2bf(); // maps shell index to basis function index
+                                // shell2bf[0] = index of the first basis function in shell 0
+                                // shell2bf[1] = index of the first basis function in shell 1
+                                // ...
+const auto& buf_vec = s_engine.results(); // will point to computed shell sets
+                                          // const auto& is very important!
+
+for(auto s1=0; s1!=obs.size(); ++s1) {
+  for(auto s2=0; s2!=obs.size(); ++s2) {
+
+    cout << "compute shell set {" << s1 << "," << s2 << "} ... ";
+    s_engine.compute(obs[s1], obs[s2]);
+    cout << "done" << endl;
+    auto ints_shellset = buf_vec[0];  // location of the computed integrals
+    if (ints_shellset == nullptr)
+      continue;  // nullptr returned if the entire shell-set was screened out
+
+    auto bf1 = shell2bf[s1];  // first basis function in first shell
+    auto n1 = obs[s1].size(); // number of basis functions in first shell
+    auto bf2 = shell2bf[s2];  // first basis function in second shell
+    auto n2 = obs[s2].size(); // number of basis functions in second shell
+
+    // integrals are packed into ints_shellset in row-major (C) form
+    // this iterates over integrals in this order
+    for(auto f1=0; f1!=n1; ++f1)
+      for(auto f2=0; f2!=n2; ++f2)
+        cout << "  " << bf1+f1 << " " << bf2+f2 << " " << ints_shellset[f1*n2+f2] << endl;
+  }
+}
+```
+
+Each call to `Engine::compute` returns a shell-block of integrals, packed into a linear array. Computing one-shell-block-at-a-time is done for the sake of efficiency.
+
+What about dipole integrals, for example? Calling `compute` method on `mu_engine` will compute multiple (namely, _four_) shell blocks, one block per corresponding operator in the integral
+set computed by that engine. The 4 shell blocks correspond to overlap followed by the integrals over x, y, and z compoments of the electric dipole operator. Here's a code snippet that shows how to digest the integrals:
+```C++
+const auto& buf_vec = mu_engine.results(); // will point to computed shell sets
+                                           // const auto& is very important!
+for(auto s1=0; s1!=obs.size(); ++s1) {
+  for(auto s2=0; s2!=obs.size(); ++s2) {
+
+    cout << "compute shell set {" << s1 << "," << s2 << "} ... ";
+    mu_engine.compute(obs[s1], obs[s2]);
+    cout << "done" << endl;
+
+    auto bf1 = shell2bf[s1];  // first basis function in first shell
+    auto n1 = obs[s1].size(); // number of basis functions in first shell
+    auto bf2 = shell2bf[s2];  // first basis function in second shell
+    auto n2 = obs[s2].size(); // number of basis functions in second shell
+
+    auto s_shellset = buf_vec[0];  // skipped nullptr check for simplicity
+    auto mu_x_shellset = buf_vec[1];
+    auto mu_y_shellset = buf_vec[2];
+    auto mu_z_shellset = buf_vec[3];
+    cout << "e.g. z dipole integrals:" << endl;
+    for(auto f1=0; f1!=n1; ++f1)
+      for(auto f2=0; f2!=n2; ++f2)
+        cout << "  " << bf1+f1 << " " << bf2+f2 << " " << mu_z_shellset[f1*n2+f2] << endl;
+  }
+}
+```
+Computing shell-sets of multiple related operators together is again done for the sake of efficiency.
+
+Similarly, an engine constructed with `Operator::emultipole2` will return _10_ shell blocks at a time. The first 4 are the same as in the `emultipole1` case, followed by the 6 unique components of the Cartesian quadrupole operators: xx, xy, xz, yy, yz, and zz.
+
+NB The method by which the integrals are returned has changed in version 2.2 in order to minimize the number of copies performed by `Engine::compute` internally. Instead of returning
+a pointer to the beginning of a memory region containing the consecutive shell-sets of integrals, `compute` sets the pointers to each shell-set in the vector of pointers the reference to which is obtained by `Engine::results()`. If all integrals are zero, the first element of this vector will be `nullptr` (again, this is more efficient than filling in memory block with zeroes).
+
+=============================================================================
+# API in more detail
+
+## Normalization and layout conventions
+
+libint follows a _revised_ Common Component Architecture (CCA) standard for normalization and layout conventions; the base version of the CCA standard is described in Appendix B of [J. Comp. Chem. 29, 562 (2008)](http://dx.doi.org/10.1002/jcc.20815):
+- _Cartesian_ Gaussians:
+  - A Cartesian shell contains basis functions in lexicographic ordering. The ordering for the four smallest shells is illustrated in the table below.
+  - Basis functions in a Cartesian shell share the same normalization constant. This means that,
+  for examle, in a _d_ shell norms of the {x<sup>2</sup>, y<sup>2</sup>, z<sup>2</sup>} functions
+  differ from those of the {xy, xz, yz} functions By default, the components of a Cartesian shell
+  will all quanta alinged on one axis (e.g., x<sup>3</sup>, y<sup>3</sup>, and z<sup>3</sup> in an
+  _f_ shell) are normalized to unity. The default behavior can be changed by calling
+  `Shell::do_enforce_unit_normalization(false)` before using libint.
+
+| L   | Label | Layout |
+| --- | ----- | ------ |
+| 0   | _s_     | s      |
+| 1   | _p_     | x, y, z |
+| 2   | _d_     | x<sup>2</sup>, xy, xz, y<sup>2</sup>, yz, z<sup>2</sup> |
+| 3   | _f_     | x<sup>3</sup>, x<sup>2</sup>y, x<sup>2</sup>z, xy<sup>2</sup>, xyz, xz<sup>2</sup>, y<sup>3</sup>, y<sup>2</sup>z, yz<sup>2</sup>, z<sup>3</sup> |
+
+- _Solid Harmonic_ Gaussians:
+  - The definition of unit-normalized solid harmonics _R<sub>l,m</sub>_ used by libint is taken from [Int. J. Quantum Chem. 54, 83 (1995)](http://dx.doi.org/10.1002/qua.560540202).
+  - A solid harmonic shell of angular momentum _l_ contains _real_ solid harmonic Gaussians, obtained as the linear combinations of _R<sub>l,m</sub>_, namely _R<sup>+</sup><sub>l,m</sub> = (R<sub>l,m</sub> + (-1)<sup>m</sup> R<sub>l,-m</sub>)/Sqrt[2]_ and _R<sup>-</sup><sub>l,m</sub> = (R<sub>l,-m</sub> - (-1)<sup>m</sup> R<sub>l,m</sub>)/(i Sqrt[2])_. The following layout is used:
+    - the first _l-1_ basis functions are _R<sup>-</sup><sub>l,l</sub>_, _R<sup>-</sup><sub>l,l-1</sub>_, ... _R<sup>-</sup><sub>l,1</sub>_;
+    - next function is _R<sub>l,0</sub>_;
+    - the last _l-1_ basis functions are _R<sup>+</sup><sub>l,1</sub>_, _R<sup>+</sup><sub>l,2</sub>_, ... _R<sup>+</sup><sub>l,l</sub>_.
+  - Every function in a solid harmonic shell is normalized to unity.
+- Shell-set conventions:
+  - Shell-sets (or, shell blocks) are laid out with the last shell set least significant. Thus a (_p_|_p_) shell-set of overlap integrals has the following layout: (x|x), (x|y), (x|z), (y|x), (y|y), (y|z), (z|x), (z|y), (z|z). Integrals use chemists (Mulliken) convention for function ordering. E.g. for standard 2-body integrals function 1 and 2 depend on the position of particle 1 and belong to Dirac bra and ket, respectively; functions 3 and 4 similarly depend on particle 2 position, etc.
+- Operator conventions:
+  - Sizes and layouts of operator sets are specific to each operator set, and are currently known at compile time (this may change in the future). The layout of operator sets currently supported by libint is shown in the table below.
+  - Shell-sets of operator sets laid out so that the operator index is most significant. E.g. the (_p_|_p_) shell-set of operator set `emultipole1` is laid out with all overlap integrals first (shell-set 0), then all x-dipole integrals (shell-set 1), etc.: (x|x), (x|y), (x|z), (y|x), (y|y), (y|z), (z|x), (z|y), (z|z), (x|μ<sub>x</sub>|x), (x|μ<sub>x</sub>|y), (x|μ<sub>x</sub>|z), (y|μ<sub>x</sub>|x), (y|μ<sub>x</sub>|y), (y|μ<sub>x</sub>|z), (z|μ<sub>x</sub>|x), (z|μ<sub>x</sub>|y), (z|μ<sub>x</sub>|z), (x|μ<sub>y</sub>|x), (x|μ<sub>y</sub>|y), (x|μ<sub>y</sub>|z), (y|μ<sub>y</sub>|x), (y|μ<sub>y</sub>|y), (y|μ<sub>y</sub>|z), (z|μ<sub>y</sub>|x), (z|μ<sub>y</sub>|y), (z|μ<sub>y</sub>|z), (x|μ<sub>z</sub>|x), (x|μ<sub>z</sub>|y), (x|μ<sub>z</sub>|z), (y|μ<sub>z</sub>|x), (y|μ<sub>z</sub>|y), (y|μ<sub>z</sub>|z), (z|μ<sub>z</sub>|x), (z|μ<sub>z</sub>|y), (z|μ<sub>z</sub>|z).
+  
+| Operator set | Layout           |
+| --------     | ------           |
+| emultipole1  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub> |
+| emultipole2  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub>, q<sub>xx</sub>, q<sub>x</sub>, q<sub>xz</sub>, q<sub>yy</sub>, q<sub>yz</sub>, q<sub>zz</sub> |
+| emultipole3  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub>, q<sub>xx</sub>, q<sub>x</sub>, q<sub>xz</sub>, q<sub>yy</sub>, q<sub>yz</sub>, q<sub>zz</sub>, o<sub>xxx</sub>, o<sub>xxxy</sub>, o<sub>xxz</sub>, o<sub>xyy</sub>, o<sub>xyz</sub>, o<sub>xzz</sub>, o<sub>yyy</sub>, o<sub>yyz</sub>, o<sub>yzz</sub>, o<sub>zzz</sub> |
+
+- Geometric derivatives
+  - libint currently supports computation of arbitrary-order geometric derivative integrals,
+  however the interface only exposes up to 2nd derivatives.
+  - The number of derivatives depends on the derivative order, number of Gaussian functions in the integral, and whether the operator is depends on geometric coordinates or not:
+    - _Position-independent_ operators (all two-body operators, plus overlap and kinetic energy operators) and well as some _position-dependent_ operators (multipole operators): the number of derivatives of order _n_ of an integral over _k_ Gaussians is computed as a product _(3*k) * (3*k+1) * ... * (3*k+n-1) / n!_. For example:
+      - # of 1st derivatives of 2-center integrals = 6, ordered as: d/dx<sub>1</sub> d/dy<sub>1</sub>, d/dz<sub>1</sub>, d/dx<sub>2</sub>, d/dy<sub>2</sub>, d/dz<sub>2</sub>, where d/dx<sub>1</sub> is the derivative with respect to the x coordinate of the first shell in the integral
+      - # of 2nd derivatives of 2-center integrals = 21, ordered as: d2/dx<sub>1</sub>dx<sub>1</sub>, d2/dx<sub>1</sub>dy<sub>1</sub>, d2/dx<sub>1</sub>dz<sub>1</sub>, d2/dx<sub>1</sub>dx<sub>2</sub>, d2/dx<sub>1</sub>dy<sub>2</sub>, d2/dx<sub>1</sub>dz<sub>2</sub>, d2/dy<sub>1</sub>dy<sub>1</sub>, d2/dy<sub>1</sub>dz<sub>1</sub>, d2/dy<sub>1</sub>dx<sub>2</sub>, ... (see Appendix B of [J. Comp. Chem. 29, 562 (2008)](http://dx.doi.org/10.1002/jcc.20815) for more details).
+      - # of 2nd derivatives of 4-center integrals = 78
+    - For some _position-dependent_ operators (1-body Coulomb operator): geometric derivaties with respect to the operator coordinates are also necessary, hence the number of derivatives of order _n_ of an integral over _k_ Gaussians and operator dependent on _l_ points is computed asa  product _(3*(k+l)) * (3*(k+l)+1) * ... * (3*(k+l)+n-1) / n!_. For example:
+      - # of 1st derivatives of nuclear attraction integrals in a molecule with 10 atoms = 36.
+      - # of 2nd derivatives of nuclear attraction integrals in a molecule with 10 atoms = 666. Note that many of these derivatives are zero due to the fact that each term in the 1-body Coulomb operator depends on position of a single center only, hence the mixed derivatives with respect to coordinates of different atoms are in general zero. However, the general layout is used to support integrals over operators that depend on pairs and higher-order tuples of centers.
+  - Derivative index is most significant, hence the first derivatives of operator set `emultipole1` are ordered as follows: shell-set 0 contains the derivative with respect to the x coordinate of the first shell (d/dx<sub>1</sub>) of the overlap integrals, shell-set 1 -- d/dx<sub>1</sub> of the μ<sub>x</sub> integrals, ..., shell-set 4 -- d/dy<sub>1</sub> of the overlap integrals, shell-set 23 -- d/dz<sub>2</sub> of the μ<sub>z</sub> integrals.
+  
+## 2- and 3-center 2-body integrals
+The standard 2-body integrals include 1 functions / particle in bra _and_ ket. The 3-center 2-body integral uses a unit function (primitive spherical Gaussian with zero exponent) for function 2. The 2-center 2-body integral also uses the unit function for function 4. These classes of integrals are described by values `xx_xx`, `xs_xx` and `xs_xs` of enum `BraKet`. To evaluate 2- and 3-center integrals the braket parameter must be provided to the `Engine` constructor,
+```c++
+BasisSet dfbs("cc-pVDZ-RI", atoms);
+
+Engine eri3_engine(Operator::coulomb, max(obs.max_nprim(), dfbs.max_nprim()),
+                   max(obs.max_l(), dfbs.max_l()), 0,
+                   std::numeric_limits<real_t>::epsilon(),
+                   operator_traits<Operator::coulomb>::default_params(),
+                   BraKet::xs_xx);
+```
+, or reset using `Engine::set_braket` method:
+```c++
+Engine eri2_engine(Operator::coulomb, dfbs.max_nprim(), dfbs.max_l());
+eri2_engine.set_braket(BraKet::xs_xs);
+```
+
+To compute the integrals provide only the non-unit shells:
+```c++
+eri3_engine.compute(dfbs[0], obs[1], obs[2]);
+```
+
+
+## thread-safety
+
+Integral engines are not thread-safe, i.e. their non-const member functions, such as `compute()` cannot be simultaneously executed from multiple threads. Therefore the user should create one engine per each thread. This topic is outside the scope of this guide. Refer to `tests/hartree-fock/hartree-fock++.cc` for the examples of how to write parallel code using the libint C++ interface.
+
