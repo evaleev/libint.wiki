@@ -1,3 +1,3 @@
-[Wiki Home](Home.md)
+[Wiki Home](Home)
 
-[Using Modern C++ API](using-modern-CPlusPlus-API.md)
+[Using Modern C++ API](using-modern-CPlusPlus--API)
