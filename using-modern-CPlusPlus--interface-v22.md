@@ -129,10 +129,12 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::emultipole2`: operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator;
 - `Operator::emultipole3`: operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator;
 - `Operator::delta`: two-body delta function, $\delta(\vec{r}_1 - \vec{r}_2)$;
-- `Operator::coulomb`: two-body Coulomb;
+- `Operator::coulomb`: two-body Coulomb, 1/r12 = |\vec{r}_1 - \vec{r}_2|
 - `Operator::cgtg`: contracted Gaussian geminal;
 - `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
 - `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
+- `Operator::r12`: the anti-Coulomb kernel, r12;
+- `Operator::erfdamped_coulomb`: the erf-damped Coulomb kernel, (1-erf(omega r12))/r12;
 
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
@@ -182,6 +184,13 @@ Other kernel types derived from cGTG are used similarly:
 ```C++
 Engine cgtg_coulomb_engine(obs.max_nprim(), obs.max_l());
 cgtg_coulomb_engine.set_params(cgtg_params);
+```
+
+Lastly, here's how to compute the erf-damped coulomb integrals:
+```C++
+double omega = 1.2;
+Engine erfdamped_engine(Operator::erfdamped_coulomb, obs.max_nprim(), obs.max_l());
+erfdamped_engine.set_params(omega);
 ```
 
 ## compute integrals
