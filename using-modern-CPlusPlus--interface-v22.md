@@ -134,7 +134,8 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
 - `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
 - `Operator::r12`: the anti-Coulomb kernel, r12;
-- `Operator::erfdamped_coulomb`: the erf-damped Coulomb kernel, (1-erf(omega r12))/r12;
+- `Operator::erf_coulomb`: the erf-attenuated Coulomb kernel, erf(omega r12)/r12;
+- `Operator::erfc_coulomb`: the erfc-attenuated Coulomb kernel, erfc(omega r12)/r12;
 
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
@@ -186,11 +187,11 @@ Engine cgtg_coulomb_engine(obs.max_nprim(), obs.max_l());
 cgtg_coulomb_engine.set_params(cgtg_params);
 ```
 
-Lastly, here's how to compute the erf-damped coulomb integrals:
+Lastly, here's how to compute the erf-attenuated coulomb integrals:
 ```C++
 double omega = 1.2;
-Engine erfdamped_engine(Operator::erfdamped_coulomb, obs.max_nprim(), obs.max_l());
-erfdamped_engine.set_params(omega);
+Engine erfcoulomb_engine(Operator::erf_coulomb, obs.max_nprim(), obs.max_l());
+erfcoulomb_engine.set_params(omega);
 ```
 
 ## compute integrals
