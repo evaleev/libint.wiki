@@ -133,7 +133,7 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 * standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=gamess'</tt>
 
 ## orca
-* an up-to-date libint library is embedded in ORCA
+* a libint library (version 2.0.2) is embedded in ORCA
 * standard configuration: <tt>'--enable-eri=2' '--enable-eri3=2' '--enable-eri2=2' '--with-max-am=7' '--with-opt-am=4' '--with-eri-max-am=7,4,3' '--with-eri-opt-am=4,3,2' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=orca' '--with-shell-set=orca' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt>
 
 ## bagel
