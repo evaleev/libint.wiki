@@ -136,6 +136,8 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::r12`: the anti-Coulomb kernel, r12;
 - `Operator::erf_coulomb`: the erf-attenuated Coulomb kernel, erf(omega r12)/r12;
 - `Operator::erfc_coulomb`: the erfc-attenuated Coulomb kernel, erfc(omega r12)/r12;
+- `Operator::erf_nuclear`: the erf-attenuated Coulomb potential due to point charges;
+- `Operator::erfc_nuclear`: the erfc-attenuated Coulomb potential due to point charges;
 
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
