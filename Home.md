@@ -1,4 +1,4 @@
-=============================================================================
+-----------------------------------------------------------------------------
 # libint compiler vs library
 
 Before you read on:
@@ -8,12 +8,12 @@ Before you read on:
   1. if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus--API) instead.
   2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # why use the libint compiler
 
 The primary reason to use libint compiler is to generate custom Libint libraries. Most advanced customization, such as implementation of new integral types, recurrence relations, and computation strategies, will require making changes to the compiler. If you are interested in working on the compiler code please consider consulting with one of Libint authors, if possible, to avoid duplication of effort.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # prerequisites
 
 1. Robust C++ compiler with "some" C++11 support;
@@ -24,14 +24,14 @@ The primary reason to use libint compiler is to generate custom Libint libraries
 6. <a href="http://www.doxygen.org/">doxygen</a> and <a href="http://www.latex-project.org/">latex</a> to make compiler documentation.
 7. <a href="http://git-scm.com/">Git</a> client.
 
-=============================================================================
+-----------------------------------------------------------------------------
 
 # getting the source code
 
 The only way to get the compiler source is from the <a href="https://github.com/evaleev/libint">Libint source code repository</a> on <a href="github.com">GitHub</a>. You can use a client, like GitHub app or (our favorite) <a href="http://www.sourcetreeapp.com/">SourceTree</a> app from <a href="">Atlassian</a>.
 Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</tt>
 
-=============================================================================
+-----------------------------------------------------------------------------
 # compiling libint compiler
 
 1. enter the top source directory
@@ -42,7 +42,7 @@ Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</t
     2. CXX can be used to specify the C++ compiler.
     3. CXXFLAGS can be used to specify the C++ compiler flags.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # configuring libint compiler
 
 These are the most useful configure options:
@@ -65,27 +65,38 @@ supported.
     - standard -- standard ordering (default). For (ab|cd): l(a) >= l(b), l(c) >= l(d), l(a)+l(b) <= l(c)+l(d). For (b|cd): l(c) >= l(d).
     - orca -- ORCA ordering. For (ab|cd): l(a) <= l(b), l(c) <= l(d), l(a) < l(c) || (l(a) == l(c) && l(b) < l(d)). For (b|cd): l(c) <= l(d).
 
-=============================================================================
+-----------------------------------------------------------------------------
 # generating libint library
 
 this will produce a tarball of libint library that is suitable for independent distribution (it will have its own configure, etc.):
   1. `make export`
 
-=============================================================================
+-----------------------------------------------------------------------------
 # compiling libint library
 
+## prerequisites
+
+1. C++ compiler. Although the generated library can be compiled with a pre-C++11 compiler, however this will not permit the use of C++11 API. Since most modern compilers support C++11, it is recommended to enable C++11 support by adding <tt>-std=c++11</tt> to <tt>CXXFLAGS</tt>.
+2. GNU Make.
+3. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to compile additional validation tests. For thorough validation Libint uses two implementations of integral-direct Hartree-Fock (source located under <tt>tests/hartree-fock</tt>):
+    - <tt>hartree-fock.cc</tt> is a minimal implementation primarily used for teaching purposes
+    - <tt>hartree-fock++.cc</tt> is a complete shared-memory parallel implementation of Hartree-Fock up to forces (complete) and Hessians (minus the orbital response).
+
+## compilation
 Compilation of the generated library is straightforward:
   1. Unpack the library: <tt>tar -xvzf libint-2.x.y-stable.tgz</tt>
   2. <tt>cd libint-2.x.y-stable</tt>
   3. <tt>./configure --prefix=.... CXX=... CXXFLAGS=....</tt>
   4. <tt>make</tt>
+  4. optional: <tt>make check</tt>
   5. <tt>make install</tt>
 
-It is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
+## optimization notes
+To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
 
 Other important configure flags are described in the next section.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # libint library configure options
 
 Besides --prefix and CXX and CXXFLAGS, the following configure options may be necessary/useful:
@@ -107,13 +118,13 @@ SIMD vectorization is the crucial contributor to performance of a modern process
 
 Vectorization of Libint is work in progress. However, by switching to AVX we see a factor of 2-2.5 speedup of the integrals kernels compared to scalar performance, thus we are optimistic that it will be possible to attain 50% of peak on AVX hardware. It is clear that significant reorganization of the manner in which integrals are computed and digested is involved, but these costs are unavoidable.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # using libint library
 
-1. if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus--interface) instead.
+1. if you use C++11 or later (<b>strongly recommended</b>): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus--interface).
 2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
-=============================================================================
+-----------------------------------------------------------------------------
 # platform-specific notes
 
 ## mac
@@ -122,11 +133,11 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 
 ## linux
 
-=============================================================================
+-----------------------------------------------------------------------------
 # program-specific notes
 
-## mpqc
-* standard configuration: <tt>'--enable-eri=0' '--disable-1body' '--with-max-am=7' '--with-opt-am=4' '--enable-unrolling=1296' '--enable-generic-code' '--enable-contracted-ints'</tt>
+## mpqc4
+* standard configuration: <tt>'--enable-generic-code' '--with-max-am=6' '--with-opt-am=3' '--enable-eri3=0' '--enable-eri2=0' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh' '--enable-fma' '--disable-1body-property-derivs'</tt>
 * configuration prior to Jan. 8, 2015: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints'</tt>
 
 ## gamess
