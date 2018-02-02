@@ -3,10 +3,13 @@
 
 Before you read on:
 
-1. If you want to know how to _generate_ a libint _library_ using the libint _compiler_ read on (note that many codes using libint, e.g. orca and mpqc, already include an appropriately configured libint library and you do not need to generate it yourself)
-2. If you want to know how to _use_ a libint library in your code:
-  1. if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus--API) instead.
-  2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
+* If you want to know how to _use_ a libint library in your code:
+  - if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus--API) instead.
+  - if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
+* If you want to know how to _generate_ a libint _library_ using the libint _compiler_ , first make sure you really need to do that:
+  - if all you want is a basic library that computes integrals necessary to compute energies, use the pre-generated library labeled "lmax=6 library (standard ints only)" from the [latest release](https://github.com/evaleev/libint/releases/latest) of Libint;
+  - many codes using libint, e.g. orca and mpqc, already include an appropriately configured libint library and you do not need to generate it yourself;
+  - if you _do_ need to make a custom library, _read on_.
 
 -----------------------------------------------------------------------------
 # why use the libint compiler
