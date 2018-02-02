@@ -1,4 +1,5 @@
-=============================================================================
+***
+
 # intro
 
 libint library provides 2 types of interfaces:
@@ -13,7 +14,8 @@ This document describes the features of the C++ libint interface. To get a quick
 1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
 2. a more elaborate (shared-memory) parallel code for closed-shell Hartree-Fock energy (+ forces and _core_ hessian (i.e. sans orbital response)) with efficiency comparable to production codes: `tests/hartree-fock/hartree-fock++.cc`
 
-=============================================================================
+***
+
 # prerequisites
 
 To be able to use the C++11 interface you will need to have the following: 
@@ -22,7 +24,8 @@ To be able to use the C++11 interface you will need to have the following:
 2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.4.2/libint-2.4.2.tgz) . You will need to specify the location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
 3. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library. Download, unpack, and pass the location to the compiler (`-I/path/to/eigen/directory`).
 
-=============================================================================
+***
+
 # quick tour of API
 
 to compute integrals you need to
@@ -273,7 +276,8 @@ Similarly, an engine constructed with `Operator::emultipole2` will return _10_ s
 NB The method by which the integrals are returned has changed in version 2.2 in order to minimize the number of copies performed by `Engine::compute` internally. Instead of returning
 a pointer to the beginning of a memory region containing the consecutive shell-sets of integrals, `compute` sets the pointers to each shell-set in the vector of pointers the reference to which is obtained by `Engine::results()`. If all integrals are zero, the first element of this vector will be `nullptr` (again, this is more efficient than filling in memory block with zeroes).
 
-=============================================================================
+***
+
 # API in more detail
 
 ## Normalization and layout conventions
