@@ -127,7 +127,7 @@ Engine s_engine(Operator::overlap,  // will compute overlap ints
                );
 ```
 
-The first parameter to the constructor of `Engine` is a value of `enum class Operator` type that specifies the operator (actually, a _set_ of one or more operators; see below) that the engine will evaluate. The currently supported values are:
+The first parameter to the constructor of `Engine` is a value of `enum class Operator` type that specifies the operator (actually, a _set_ of one or more operators; see below) that the engine will evaluate. The currently supported values are listed in the following table.
 
 | Operator set                     | Description           | Notes      |
 | --------                         | ------                | ---------- |  
@@ -137,7 +137,11 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 | `Operator::emultipole1`          | overlap + 3 components, {x, y, z}, of the (Cartesian) electric dipole operator ||
 | `Operator::emultipole2`          | operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator ||
 | `Operator::emultipole3`          | operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator ||
-| `Operator::delta`                | two-body delta function, ![$\delta(\vec{r}_1 - \vec{r}_2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cdelta%28%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%29) ||
+| `Operator::emultipole3`          | operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator ||
+| `Operator::sphemultipole`        | real spherical electric multipole moments, ![$O_{l,m} \equiv \mathcal{N}^{\text{sign}(m)}_{l,\|m\|}$](https://latex.codecogs.com/svg.latex?%5Cinline%20O_%7Bl%2Cm%7D%20%5Cequiv%20%5Cmathcal%7BN%7D%5E%7B%5Ctext%7Bsign%7D%28m%29%7D_%7Bl%2C%7Cm%7C%7D)
+ where ![$\mathcal{N}^{\pm}_{l,m}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cmathcal%7BN%7D%5E%7B%5Cpm%7D_%7Bl%2Cm%7D) is defined in J.M. Pérez-Jordá and W. Yang, J Chem Phys 104, 8003 (1996), DOI 10.1063/1.468354 |
+ To obtain the real solid harmonics \f$ C^m_l \f$ and \f$ S^m_l \f$ defined in https://en.wikipedia.org/wiki/Solid_harmonics
+ multiply these harmonics by \f$ (-1)^m \sqrt{(2 - \delta_{m,0}) (l + |m|)! (l - |m|)!} \f$ . |
 | `Operator::coulomb`              | two-body Coulomb, ![$r_{12}^{-1} \equiv \|\vec{r}_1 - \vec{r}_2\|^{-1}$](https://latex.codecogs.com/svg.latex?%5Cinline%20r_%7B12%7D%5E%7B-1%7D%20%5Cequiv%20%7C%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%7C%5E%7B-1%7D) ||
 | `Operator::cgtg`                 | contracted Gaussian geminal, ![$f^{\text{cGTG}}_{12} \equiv \sum\limits_{i=1}^{n} c_i \exp(-\alpha_i r_{12}^2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%20%5Cequiv%20%5Csum%5Climits_%7Bi%3D1%7D%5E%7Bn%7D%20c_i%20%5Cexp%28-%5Calpha_i%20r_%7B12%7D%5E2%29) ||
 | `Operator::cgtg_x_coulomb`       | contracted Gaussian geminal times Coulomb, ![$f^{\text{cGTG}}_{12}/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D/r_%7B12%7D) ||
@@ -321,6 +325,8 @@ libint follows a _revised_ Common Component Architecture (CCA) standard for norm
 | emultipole1  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub> |
 | emultipole2  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub>, q<sub>xx</sub>, q<sub>x</sub>, q<sub>xz</sub>, q<sub>yy</sub>, q<sub>yz</sub>, q<sub>zz</sub> |
 | emultipole3  | overlap, μ<sub>x</sub>, μ<sub>y</sub>, μ<sub>z</sub>, q<sub>xx</sub>, q<sub>x</sub>, q<sub>xz</sub>, q<sub>yy</sub>, q<sub>yz</sub>, q<sub>zz</sub>, o<sub>xxx</sub>, o<sub>xxxy</sub>, o<sub>xxz</sub>, o<sub>xyy</sub>, o<sub>xyz</sub>, o<sub>xzz</sub>, o<sub>yyy</sub>, o<sub>yyz</sub>, o<sub>yzz</sub>, o<sub>zzz</sub> |
+| sphemultipole | This operator set includes multipoles, ![$\mathcal{N}^{\pm}_{l,m}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cmathcal%7BN%7D%5E%7B%5Cpm%7D_%7Bl%2Cm%7D), of order up to ![$l_{\rm max}$](https://latex.codecogs.com/svg.latex?%5Cinline%20l_%7B%5Crm%20max%7D) (for a total of ![$(l_{\rm max}+1)^2$](https://latex.codecogs.com/svg.latex?%5Cinline%20%28l_%7B%5Crm%20max%7D&plus;1%29%5E2) operators), in the order of increasing l, with the operators of same l but different m ordered according to the solid harmonics ordering specified at configure time (see configure option `--with-shgauss-ordering`). For example, for the CCA standard solid harmonics ordering the operators will appear in the following order: ![$\mathcal{N}^+_{0,0} , \mathcal{N}^-_{1,1}, \mathcal{N}^+_{1,0}, \mathcal{N}^+_{1,1}, \mathcal{N}^-_{2,2}, \mathcal{N}^-_{2,1}, \mathcal{N}^+_{2,0}, \mathcal{N}^+_{2,1}, \mathcal{N}^+_{2,2} \dots$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cmathcal%7BN%7D%5E&plus;_%7B0%2C0%7D%20%2C%20%5Cmathcal%7BN%7D%5E-_%7B1%2C1%7D%2C%20%5Cmathcal%7BN%7D%5E&plus;_%7B1%2C0%7D%2C%20%5Cmathcal%7BN%7D%5E&plus;_%7B1%2C1%7D%2C%20%5Cmathcal%7BN%7D%5E-_%7B2%2C2%7D%2C%20%5Cmathcal%7BN%7D%5E-_%7B2%2C1%7D%2C%20%5Cmathcal%7BN%7D%5E&plus;_%7B2%2C0%7D%2C%20%5Cmathcal%7BN%7D%5E&plus;_%7B2%2C1%7D%2C%20%5Cmathcal%7BN%7D%5E&plus;_%7B2%2C2%7D%20%5Cdots) |
+
 
 - Geometric derivatives
   - libint currently supports computation of arbitrary-order geometric derivative integrals,
