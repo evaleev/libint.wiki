@@ -102,9 +102,9 @@ Other important configure flags are described in the next section.
 -----------------------------------------------------------------------------
 # libint library configure options
 
-Besides --prefix and CXX and CXXFLAGS, the following configure options may be necessary/useful:
+Besides the `--prefix` option and `CXX` and `CXXFLAGS` environment variables, the following configure options may be necessary/useful:
 
-* <b>--with-real-type=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. The following values are valid:
+* <b>--with-real-type=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. <b>N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!</b> The following values are valid:
     * `float` -- single-precision floating-point number;
     * `libint2::simd::VectorAVXDouble` -- vector of 4 packed doubles that can be used with [AVX](http://en.wikipedia.org/wiki/Advanced_Vector_Extensions) instructions available on reasonably-modern x86 hardware (starting with Intel Sandy Bridge and AMD Bulldozer microarchitectures, available in processors since 2011);
     * `libint2::simd::VectorSSEDouble` -- vector of 2 packed doubles that can be used with [SSE2](http://en.wikipedia.org/wiki/SSE2) instructions available on all x86 platforms, including those released before 2011;
