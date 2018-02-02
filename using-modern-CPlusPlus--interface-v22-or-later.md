@@ -1,3 +1,5 @@
+<!-- to typeset equations refer to https://www.codecogs.com/latex/eqneditor.php , copy/paste "URL Encoded" output as the URL -->
+
 ***
 
 # intro
@@ -134,7 +136,7 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::emultipole2`: operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator;
 - `Operator::emultipole3`: operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator;
 - `Operator::delta`: two-body delta function, ![$\delta(\vec{r}_1 - \vec{r}_2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cdelta%28%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%29);
-- `Operator::coulomb`: two-body Coulomb, 1/r12 = |\vec{r}_1 - \vec{r}_2|;
+- `Operator::coulomb`: two-body Coulomb, ![$r_{12}^{-1} \equiv |\vec{r}_1 - \vec{r}_2|^{-1}$](https://latex.codecogs.com/svg.latex?%5Cinline%20r_%7B12%7D%5E%7B-1%7D%20%5Cequiv%20%7C%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%7C%5E%7B-1%7D);
 - `Operator::cgtg`: contracted Gaussian geminal;
 - `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
 - `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
