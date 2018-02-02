@@ -11,13 +11,15 @@ The easiest (and recommended!) way to use libint is via the "modern C++" interfa
 This document describes the features of the C++ libint interface. To get a quick feel the interface see:
 
 1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
-2. a more elaborate (shared-memory) parallel closed-shell Hartree-Fock energy code with efficiency comparable to production codes (also includes analytic force and hessian as of version 2.2.0): `tests/hartree-fock/hartree-fock++.cc`
+2. a more elaborate (shared-memory) parallel code for closed-shell Hartree-Fock energy (+ forces and _core_ hessian (i.e. sans orbital response)) with efficiency comparable to production codes: `tests/hartree-fock/hartree-fock++.cc`
 
 =============================================================================
 # prerequisites
 
-1. C++ compiler that supports C++11 standard. C++11 standard is the second most recent C++ international standard for C++, hence most modern compilers support it. You will need to use `-std=c++11` or `-std=c++0x` compiler flag to turn this support on.
-2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.2.0/libint-2.2.0.tgz) . You will need to specify location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
+To be able to use the C++11 interface you will need to have the following: 
+
+1. C++ compiler that supports C++11 standard. C++11 standard is the _third_ most recent C++ international standard for C++, hence most modern compilers support it fully. Most compilers will default to C++11 or later, but if yours does not you will need to use `-std=c++11` compiler flag to turn this support on.
+2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.4.2/libint-2.4.2.tgz) . You will need to specify the location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
 3. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library. Download, unpack, and pass the location to the compiler (`-I/path/to/eigen/directory`).
 
 =============================================================================
@@ -33,7 +35,7 @@ to compute integrals you need to
 
 ## boostrap libint
 
-To bootstrap libint call `initialize()` (NB prior to 2.2 it was called `init()`). When you are done, call `finalize()`. Both of these functions (and other libint-specific classes) live in namespace `libint2`:
+To bootstrap libint call `initialize()`. When you are done, call `finalize()`. Both of these functions (and other libint-specific classes) live in namespace `libint2`:
 
 ```c++
 #include <libint2.hpp>
@@ -52,7 +54,7 @@ int main(int argc, char* argv[]) {
 }
 ```
 
-For brevity I will omit `libint2::` and `std::`: this assumes you added `using namespace libint2;` and `using namespace std;` (NB this is not a good idea to do in global scope in C++ header files).
+For brevity I will omit `libint2::` and `std::`: this assumes you added `using namespace libint2;` and `using namespace std;` (NB this is not a good idea to add these statements in global scope of C++ _header_ files).
 
 ## create basis set
 
@@ -79,10 +81,10 @@ std::copy(begin(obs), end(obs),
 
 // stable sort preserves the original order where possible
 stable_sort(begin(obs), end(obs),
-          [](const Shell& a, const Shell& b){
-            return a.contr[0].l < b.contr[0].l;
-          });
-          
+            [](const Shell& a, const Shell& b){
+               return a.contr[0].l < b.contr[0].l;
+             });
+
 // print out the resorted basis
 std::copy(begin(obs), end(obs),
           std::ostream_iterator<Shell>(std::cout, "\n"));
@@ -128,8 +130,8 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::emultipole1`: overlap + 3 components, {x, y, z}, of the (Cartesian) electric dipole operator;
 - `Operator::emultipole2`: operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator;
 - `Operator::emultipole3`: operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator;
-- `Operator::delta`: two-body delta function, $\delta(\vec{r}_1 - \vec{r}_2)$;
-- `Operator::coulomb`: two-body Coulomb, 1/r12 = |\vec{r}_1 - \vec{r}_2|
+- `Operator::delta`: two-body delta function, ![$\delta(\vec{r}_1 - \vec{r}_2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cdelta%28%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%29);
+- `Operator::coulomb`: two-body Coulomb, 1/r12 = |\vec{r}_1 - \vec{r}_2|;
 - `Operator::cgtg`: contracted Gaussian geminal;
 - `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
 - `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
@@ -156,7 +158,7 @@ v_engine.set_params(make_point_charges(atoms));  // convert `atoms` to point cha
                                                  // classical charges in QM/MM need extra work
 ```
 
-Another example are electric (Cartesian) multipole integrals. The default is to use the origin, (0,0,0), to define the multipole expansion. If a different point is to be used for the multipole expansion its Cartesian coordinates must be provided, as an `array<double,3>`, via `set_params`:
+Another example are electric (Cartesian) multipole integrals. The default is to use the coordinate system origin, {0,0,0}, to define the multipole expansion. If a different point is to be used for the multipole expansion its Cartesian coordinates must be provided, as an `array<double,3>`, via `set_params`:
 
 ```C++
 Engine mu_engine(Operator::emultipole1, // will compute overlap + electric dipole moments
