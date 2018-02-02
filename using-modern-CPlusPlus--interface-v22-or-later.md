@@ -137,9 +137,9 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::emultipole3`: operators in `emultipole2` + 10 components, {xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz}, of the Cartesian electric octopole operator;
 - `Operator::delta`: two-body delta function, ![$\delta(\vec{r}_1 - \vec{r}_2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Cdelta%28%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%29);
 - `Operator::coulomb`: two-body Coulomb, ![$r_{12}^{-1} \equiv |\vec{r}_1 - \vec{r}_2|^{-1}$](https://latex.codecogs.com/svg.latex?%5Cinline%20r_%7B12%7D%5E%7B-1%7D%20%5Cequiv%20%7C%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%7C%5E%7B-1%7D);
-- `Operator::cgtg`: contracted Gaussian geminal;
-- `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb;
-- `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, $| \nabla \dot \mathrm{cgtg}|^2$;
+- `Operator::cgtg`: contracted Gaussian geminal, ![$f^{\text{cGTG}}_{12} \equiv \sum\limits_{i=1}^{n} c_i \exp(-\alpha_i r_{12}^2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%20%5Cequiv%20%5Csum%5Climits_%7Bi%3D1%7D%5E%7Bn%7D%20c_i%20%5Cexp%28-%5Calpha_i%20r_%7B12%7D%5E2%29);
+- `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb, ![$f^{\text{cGTG}}_{12}/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D/r_%7B12%7D);
+- `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, ![$|\nabla \dot f^{\text{cGTG}}_{12}|^2$](https://latex.codecogs.com/svg.latex?%5Cinline%20%7C%20%5Cnabla%20%5Cdot%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%7C%5E2);
 - `Operator::r12`: the anti-Coulomb kernel, r12;
 - `Operator::erf_coulomb`: the erf-attenuated Coulomb kernel, erf(omega r12)/r12;
 - `Operator::erfc_coulomb`: the erfc-attenuated Coulomb kernel, erfc(omega r12)/r12;
