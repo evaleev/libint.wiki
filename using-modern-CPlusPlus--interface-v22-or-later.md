@@ -130,7 +130,7 @@ Engine s_engine(Operator::overlap,  // will compute overlap ints
 The first parameter to the constructor of `Engine` is a value of `enum class Operator` type that specifies the operator (actually, a _set_ of one or more operators; see below) that the engine will evaluate. The currently supported values are:
 
 - `Operator::overlap`: overlap;
-- `Operator::kinetic`: kinetic energy;
+- `Operator::kinetic`: kinetic energy, ![$-\frac{1}{2} \nabla^2$](https://latex.codecogs.com/svg.latex?%5Cinline%20-%5Cfrac%7B1%7D%7B2%7D%20%5Cnabla%5E2);
 - `Operator::nuclear`: Coulomb potential due to point charges;
 - `Operator::emultipole1`: overlap + 3 components, {x, y, z}, of the (Cartesian) electric dipole operator;
 - `Operator::emultipole2`: operators in `Operator::emultipole1` + 6 components, {xx, xy, xz, yy, yz, zz}, of the Cartesian electric quadrupole operator;
@@ -140,9 +140,9 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 - `Operator::cgtg`: contracted Gaussian geminal, ![$f^{\text{cGTG}}_{12} \equiv \sum\limits_{i=1}^{n} c_i \exp(-\alpha_i r_{12}^2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%20%5Cequiv%20%5Csum%5Climits_%7Bi%3D1%7D%5E%7Bn%7D%20c_i%20%5Cexp%28-%5Calpha_i%20r_%7B12%7D%5E2%29);
 - `Operator::cgtg_x_coulomb`: contracted Gaussian geminal times Coulomb, ![$f^{\text{cGTG}}_{12}/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D/r_%7B12%7D);
 - `Operator::delcgtg2`: gradient norm of contracted Gaussian geminal, ![$|\nabla \dot f^{\text{cGTG}}_{12}|^2$](https://latex.codecogs.com/svg.latex?%5Cinline%20%7C%20%5Cnabla%20%5Cdot%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%7C%5E2);
-- `Operator::r12`: the anti-Coulomb kernel, r12;
-- `Operator::erf_coulomb`: the erf-attenuated Coulomb kernel, erf(omega r12)/r12;
-- `Operator::erfc_coulomb`: the erfc-attenuated Coulomb kernel, erfc(omega r12)/r12;
+- `Operator::r12`: the anti-Coulomb kernel, ![$r_{12} \equiv |\vec{r}_1 - \vec{r}_2|$](https://latex.codecogs.com/svg.latex?%5Cinline%20r_%7B12%7D%20%5Cequiv%20%7C%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%7C);
+- `Operator::erf_coulomb`: the erf-attenuated Coulomb kernel, ![$\text{erf}(\omega r_{12})/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Ctext%7Berf%7D%28%5Comega%20r_%7B12%7D%29/r_%7B12%7D);
+- `Operator::erfc_coulomb`: the erfc-attenuated Coulomb kernel, ![$\text{erfc}(\omega r_{12})/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Ctext%7Berfc%7D%28%5Comega%20r_%7B12%7D%29/r_%7B12%7D);
 - `Operator::erf_nuclear`: the erf-attenuated Coulomb potential due to point charges;
 - `Operator::erfc_nuclear`: the erfc-attenuated Coulomb potential due to point charges;
 
