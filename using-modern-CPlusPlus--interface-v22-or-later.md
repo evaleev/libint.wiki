@@ -180,7 +180,7 @@ Making engines for _two_-body integrals is equally simple:
 Engine eri_engine(Operator::coulomb, obs.max_nprim(), obs.max_l());
 ```
 
-Several other kernel types are supported, all of these appear in explicitly correlated methods. For example, to compute integrals over a contracted Gaussian-Type Geminals (cGTG), _f(r12) = 0.1 exp(-0.2 r12) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
+Several other kernel types are supported, all of these appear in explicitly correlated methods. For example, to compute integrals over a contracted Gaussian-Type Geminals (cGTG), _f(r12) = 0.1 exp(-0.2 r12<sup>2</sup>) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
 ```C++
 vector<pair<double,double>> cgtg_params{{0.2,0.1}, {0.4,-0.3}, {0.6, 0.5}};
 Engine cgtg_engine(Operator::cgtg, obs.max_nprim(), obs.max_l());
@@ -308,13 +308,10 @@ By default, libint follows a _revised_ Common Component Architecture (CCA) stand
   `Shell::do_enforce_unit_normalization(false)` before using libint.
 
 ### _Solid Harmonic_ Gaussians ordering and normalization
-- The definition of unit-normalized solid harmonics _R<sub>l,m</sub>_ used by libint is taken from [Int. J. Quantum Chem. 54, 83 (1995)](http://dx.doi.org/10.1002/qua.560540202).
-- A solid harmonic shell of angular momentum _l_ contains _real_ solid harmonic Gaussians, obtained as the linear combinations of _R<sub>l,m</sub>_, namely _R<sup>+</sup><sub>l,m</sub> = (R<sub>l,m</sub> + (-1)<sup>m</sup> R<sub>l,-m</sub>)/Sqrt[2]_ and _R<sup>-</sup><sub>l,m</sub> = (R<sub>l,-m</sub> - (-1)<sup>m</sup> R<sub>l,m</sub>)/(i Sqrt[2])_.
-- The CCA standard orders the solid harmonics as follows:
-  - the first _l-1_ basis functions are _R<sup>-</sup><sub>l,l</sub>_, _R<sup>-</sup><sub>l,l-1</sub>_, ... _R<sup>-</sup><sub>l,1</sub>_;
-  - next function is _R<sub>l,0</sub>_;
-  - the last _l-1_ basis functions are _R<sup>+</sup><sub>l,1</sub>_, _R<sup>+</sup><sub>l,2</sub>_, ... _R<sup>+</sup><sub>l,l</sub>_.
-- Nonstandard (non-CCA) orderings of solid harmonics shells can be specified by giving configure the `--with-shgauss-ordering` option when configuring the libint compiler, before generating a libint library. The only non-CCA choice right now is the ordering used in the [Gaussian](http://gaussian.com/) program, defined as follows: _R<sub>l,0</sub>_, _R<sub>l,1</sub>_, _R<sub>l,-1</sub>_, _R<sub>l,2</sub>_, _R<sub>l,-2</sub>_, etc.
+- The definition of unit-normalized (complex) solid harmonics ![$R_{l,m}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R_%7Bl%2Cm%7D) used by libint is taken from [Int. J. Quantum Chem. 54, 83 (1995)](http://dx.doi.org/10.1002/qua.560540202).
+- A solid harmonic shell of angular momentum _l_ contains _real_ solid harmonic Gaussians, obtained as the linear combinations of the complex harmonics ![$R_{l,m}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R_%7Bl%2Cm%7D), namely ![$R^+_{l,|m|} \equiv \left(  R_{l,|m|} + (-1)^{|m|} R_{l,-|m|} \right)/\sqrt{2}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E&plus;_%7Bl%2C%7Cm%7C%7D%20%5Cequiv%20%5Cleft%28%20R_%7Bl%2C%7Cm%7C%7D%20&plus;%20%28-1%29%5E%7B%7Cm%7C%7D%20R_%7Bl%2C-%7Cm%7C%7D%20%5Cright%29/%5Csqrt%7B2%7D) and ![$R^-_{l,|m|} \equiv \left(  R_{l,|m|} - (-1)^{|m|} R_{l,-|m|} \right)/\left( i \sqrt{2}  \right)$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E-_%7Bl%2C%7Cm%7C%7D%20%5Cequiv%20%5Cleft%28%20R_%7Bl%2C%7Cm%7C%7D%20-%20%28-1%29%5E%7B%7Cm%7C%7D%20R_%7Bl%2C-%7Cm%7C%7D%20%5Cright%29/%5Cleft%28%20i%20%5Csqrt%7B2%7D%20%5Cright%20%29) .
+- The CCA standard orders the solid harmonics with ![$R^{-}_{l,|m|}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E%7B-%7D_%7Bl%2C%7Cm%7C%7D) appearing first with _|m|_ decreasing from _l_ to _1_, followed by ![$R^{+}_{l,|m|}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E%7B&plus;%7D_%7Bl%2C%7Cm%7C%7D) with _|m|_ increasing from _0_ to _l_: ![$R^-_{l,l}, R^-_{l,l-1} \dots R^-_{l,1}, R^+_{l,0} R^+_{l,1} \dots R^+_{l,l}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E-_%7Bl%2Cl%7D%2C%20R%5E-_%7Bl%2Cl-1%7D%20%5Cdots%20R%5E-_%7Bl%2C1%7D%2C%20R%5E&plus;_%7Bl%2C0%7D%20R%5E&plus;_%7Bl%2C1%7D%20%5Cdots%20R%5E&plus;_%7Bl%2Cl%7D).
+ - Nonstandard (non-CCA) orderings of solid harmonics shells can be specified by giving configure the `--with-shgauss-ordering` option when configuring the libint compiler, before generating a libint library. The only non-CCA choice right now is the ordering used in the [Gaussian](http://gaussian.com/) program, defined as follows: ![$R^{+}_{l,0}, R^{+}_{l,1}, R^{-}_{l,1}, R^{+}_{l,2}, R^{-}_{l,2}, \dots$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E%7B&plus;%7D_%7Bl%2C0%7D%2C%20R%5E%7B&plus;%7D_%7Bl%2C1%7D%2C%20R%5E%7B-%7D_%7Bl%2C1%7D%2C%20R%5E%7B&plus;%7D_%7Bl%2C2%7D%2C%20R%5E%7B-%7D_%7Bl%2C2%7D%2C%20%5Cdots) 
 - Every function in a solid harmonic shell is normalized to unity.
 
 ### Shell-set conventions:
@@ -344,7 +341,7 @@ Shell-sets (or, shell blocks) are packed similarly to how matrices are packed in
     - number of 1st derivatives of nuclear attraction integrals in a molecule with 10 atoms = 36.
     - number of 2nd derivatives of nuclear attraction integrals in a molecule with 10 atoms = 666. Note that many of these derivatives are zero due to the fact that each term in the 1-body Coulomb operator depends on position of a single center only, hence the mixed derivatives with respect to coordinates of different atoms are in general zero. However, the general layout is used to support integrals over operators that depend on pairs and higher-order tuples of centers.
 - Derivative index is most significant, hence the first derivatives of operator set `emultipole1` are ordered as follows: shell-set 0 contains the derivative with respect to the x coordinate of the first shell (d/dx<sub>1</sub>) of the overlap integrals, shell-set 1 -- d/dx<sub>1</sub> of the μ<sub>x</sub> integrals, ..., shell-set 4 -- d/dy<sub>1</sub> of the overlap integrals, shell-set 23 -- d/dz<sub>2</sub> of the μ<sub>z</sub> integrals.
-  
+
 ## 2- and 3-center 2-body integrals
 The standard 2-body integrals include 1 functions / particle in bra _and_ ket. The 3-center 2-body integral uses a unit function (primitive spherical Gaussian with zero exponent) for function 2. The 2-center 2-body integral also uses the unit function for function 4. These classes of integrals are described by values `xx_xx`, `xs_xx` and `xs_xs` of enum `BraKet`. To evaluate 2- and 3-center integrals the braket parameter must be provided to the `Engine` constructor,
 ```c++
