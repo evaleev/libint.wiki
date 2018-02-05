@@ -361,9 +361,18 @@ eri2_engine.set_braket(BraKet::xs_xs);
 
 To compute the integrals provide only the non-unit shells:
 ```c++
+// this computes what in chemists notation is denoted (dfbs[0] | obs[1], obs[2])
 eri3_engine.compute(dfbs[0], obs[1], obs[2]);
 ```
 
+## how `Engine::compute` performs dispatch
+
+`Engine::compute` exists to simplify the use of the API for beginners, and to allow
+writing generic code that can handle any operator type, number of shell arguments, and derivative order (e.g. for the purposes of serialization, shell set permutation, etc.). Under the hood it will dispatch the compute command to one of the low-level methods of the `Engine` object. For the sake of performance, for the 2-body integrals these methods are template functions, with their addresses stored in a table through which `Engine::compute` performs the dispatch. However, often you can specialize code for a particular operator type, layout, and derivative order; this makes it possible to improve efficiency of dispatch for the 2-body integrals by avoiding the use of `Engine::compute` and instead calling the underlying compute method for 2-body integrals, `Engine::compute2`, directly. For example, the `eri3_engine.compute(dfbs[0], obs[1], obs[2])` call above can be replaced by `eri3_engine.compute2<Operator::coulomb, BraKet::xs_xx, 0>(dfbs[0], Shell::unit(), obs[1], obs[2])`. See `hartree-fock++.cc` for more examples.
+
+## shell pair precomputation
+
+As of libint `2.4.0-beta.4` it is possible to provide shell pair data to the Engine object when computing 2-body integrals. This makes possible to avoid the overhead of computing the pair data each time `Engine::compute2` is invoked (this typically improves efficiency by few percent). See function `compute_2body_fock` in `hartree-fock++.cc` for an example of how to use precomputed shell pair data.
 
 ## thread-safety
 
