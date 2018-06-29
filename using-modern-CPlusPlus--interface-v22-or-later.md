@@ -100,7 +100,7 @@ Pople-style basis sets are split to make a segmented basis.
 
 `BasisSet` exists to make basis set construction easier (e.g. by reading standard basis sets from a basis set stash accompanying libint). However C++11's uniform initialization syntax makes it very easy to construct shells and basis sets directly, as shown in `tests/hartree-fock/hartree-fock.cc` .
 
-`BasisSet` uses assumes that all shells of angular momentum > 1 are solid harmonics Gaussians, with few exceptions as denoted in [Gaussian09 manual](http://www.gaussian.com/g_tech/g_ur/m_basis_sets.htm). It is trivial to adjust the type of shells after constructing the basis; the following example shows how to force the use cc-pVTZ basis with Cartesian shells for all d functions:
+`BasisSet` assumes that all shells of angular momentum > 1 are solid harmonics Gaussians, with few exceptions as denoted in [Gaussian09 manual](http://www.gaussian.com/g_tech/g_ur/m_basis_sets.htm). It is trivial to adjust the type of shells after constructing the basis; the following example shows how to force the use cc-pVTZ basis with Cartesian shells for all d functions:
 
 ```c++
 BasisSet obs("cc-pVTZ", atoms);
