@@ -4,14 +4,7 @@
 
 # intro
 
-libint library provides 2 types of interfaces:
-
-1. low-level, i.e. intended for use from any native language, including Fortran77. This is intended for experts who want to integrate libint library's advanced features (like vectorization) and/or want to squeeze the last drop of performance from libint.
-2. high-level based on "modern C++" (C++11 or higher); this API is intended for use by everyone except the few obsessed souls. It is still very efficient, but some optimizations are simply not possible due to the tension between performance and easy-to-use interface. It also does not expose ALL functionality of libint at the moment.
-
-The easiest (and recommended!) way to use libint is via the "modern C++" interface. Even if you are not a C++ programmer, this is the way to go.
-
-This document describes the features of the C++ libint interface. To get a quick feel the interface see:
+This document describes the features of the "modern" C++ libint interface. To get a quick feel the interface see:
 
 1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
 2. a more elaborate (shared-memory) parallel code for closed-shell Hartree-Fock energy (+ forces and _core_ hessian (i.e. sans orbital response)) with efficiency comparable to production codes: `tests/hartree-fock/hartree-fock++.cc`
