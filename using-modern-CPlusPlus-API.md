@@ -4,7 +4,7 @@
 
 # intro
 
-This document describes the features of the "modern" C++ libint interface. To get a quick feel the interface see:
+This document describes the features of the "modern" C++ libint interface (version 2.5.0). To get a quick feel the interface see:
 
 1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
 2. a more elaborate (shared-memory) parallel code for closed-shell Hartree-Fock energy (+ forces and _core_ hessian (i.e. sans orbital response)) with efficiency comparable to production codes: `tests/hartree-fock/hartree-fock++.cc`
@@ -293,12 +293,8 @@ By default, libint follows a _revised_ Common Component Architecture (CCA) stand
 | 3   | _f_     | x<sup>3</sup>, x<sup>2</sup>y, x<sup>2</sup>z, xy<sup>2</sup>, xyz, xz<sup>2</sup>, y<sup>3</sup>, y<sup>2</sup>z, yz<sup>2</sup>, z<sup>3</sup> |
 
 - Nonstandard (non-CCA) orderings of Cartesian shells can be specified by giving configure the `--with-cartgauss-ordering` option when configuring the libint compiler, before generating a libint library;
-- Basis functions in a Cartesian shell share the same normalization constant. This means that,
-  for examle, in a _d_ shell norms of the {x<sup>2</sup>, y<sup>2</sup>, z<sup>2</sup>} functions
-  differ from those of the {xy, xz, yz} functions By default, the components of a Cartesian shell
-  will all quanta alinged on one axis (e.g., x<sup>3</sup>, y<sup>3</sup>, and z<sup>3</sup> in an
-  _f_ shell) are normalized to unity. The default behavior can be changed by calling
-  `Shell::do_enforce_unit_normalization(false)` before using libint.
+- The contraction coefficients of published basis sets usually are set so that at least some basis functions are normalized to unity. However, since some basis sets are not normalized by default, the default behavior is to rescale contraction coefficients to ensure unit normalization of all solid harmonics Gaussians and the axis-aligned (x<sup>l</sup>, y<sup>l</sup>, z<sup>l</sup>) Cartesian Gaussians. To change the default behavior call `Shell::do_enforce_unit_normalization(false)` before using libint.
+- The default (CCA) normalization convention for Cartesian Gaussians specifies the same normalization constant for every Gaussian in a Cartesian shell. This means that, for examle, in a _d_ shell norms of the {x<sup>2</sup>, y<sup>2</sup>, z<sup>2</sup>} functions differ from those of the {xy, xz, yz} functions. This means that by default only the axis-aligned components of a Cartesian shell (i.e. with all quanta aligned on one axis, e.g. x<sup>3</sup>, y<sup>3</sup>, and z<sup>3</sup> in an _f_ shell) will be normalized to unity. To force every Cartesian Gaussian in a shell to have same norm call `Engine::set(CartesianShellNormalization::unit)` before calling compute.
 
 ### _Solid Harmonic_ Gaussians ordering and normalization
 - The definition of unit-normalized (complex) solid harmonics ![$R_{l,m}$](https://latex.codecogs.com/svg.latex?%5Cinline%20R_%7Bl%2Cm%7D) used by libint is taken from [Int. J. Quantum Chem. 54, 83 (1995)](http://dx.doi.org/10.1002/qua.560540202).
@@ -346,10 +342,10 @@ Engine eri3_engine(Operator::coulomb, max(obs.max_nprim(), dfbs.max_nprim()),
                    operator_traits<Operator::coulomb>::default_params(),
                    BraKet::xs_xx);
 ```
-, or reset using `Engine::set_braket` method:
+, or reset using `Engine::set` method:
 ```c++
 Engine eri2_engine(Operator::coulomb, dfbs.max_nprim(), dfbs.max_l());
-eri2_engine.set_braket(BraKet::xs_xs);
+eri2_engine.set(BraKet::xs_xs);
 ```
 
 To compute the integrals provide only the non-unit shells:
