@@ -1,3 +1,3 @@
 [Wiki Home](Home)
 
-[Using Modern C++ API](using-modern-CPlusPlus--API)
+[Using Modern C++ API](using-modern-CPlusPlus-API)
