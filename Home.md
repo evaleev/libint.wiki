@@ -75,24 +75,49 @@ this will produce a tarball of libint library that is suitable for independent d
   1. `make export`
 
 -----------------------------------------------------------------------------
-# compiling libint library
+# compiling libint library 
 
-## prerequisites
+Version 2.5.0 and older of the exported libint library is built using GNU Autoconf and [GNU Make](https://www.gnu.org/software/make/). *As of version 2.6.0 the Autoconf build is deprecated*; the exported libint library should be configured with [CMake](https://cmake.org/) and built with [any CMake-supported generator](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html), e.g. Ninja and GNU Make.
 
-1. C++ compiler. Although the generated library can be compiled with a pre-C++11 compiler, however this will not permit the use of C++11 API. Since most modern compilers support C++11, it is recommended to enable C++11 support by adding <tt>-std=c++11</tt> to <tt>CXXFLAGS</tt>.
-2. GNU Make.
+## configuring and building libint library of version 2.6.0 and higher
+
+Prerequisites:
+1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
+2. [CMake](https://cmake.org/)
+3. [Ninja](https://ninja-build.org/) or [GNU Make](https://www.gnu.org/software/make/); the use of Ninja is **strongly** recommended!
+4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API.
+5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor .
+6. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
+
+Compilation of the generated library is straightforward:
+  1. Unpack the library: <tt>tar -xvzf libint-2.x.y.tgz</tt>
+  2. <tt>cd libint-2.x.y</tt>
+  3. <tt>cmake . -DCMAKE_INSTALL_PREFIX=[installation prefix] -DCMAKE_CXX_COMPILER=[C++ compiler] CXXFLAGS=[C++ compiler flags]</tt> ; out-of-source builds are also supported
+  4. <tt>cmake --build .</tt>
+  5. optional: <tt>cmake --build . --target check</tt>
+  6. <tt>cmake --build . --target install</tt>
+
+To enable Fortran bindings generation add `-DENABLE_FORTRAN` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use.
+
+## configuring and building libint library of version 2.5.0 and older
+
+Prerequisites:
+1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
+2. [GNU Make](https://www.gnu.org/software/make/)
 3. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to compile additional validation tests. For thorough validation Libint uses two implementations of integral-direct Hartree-Fock (source located under <tt>tests/hartree-fock</tt>):
     - <tt>hartree-fock.cc</tt> is a minimal implementation primarily used for teaching purposes
     - <tt>hartree-fock++.cc</tt> is a complete shared-memory parallel implementation of Hartree-Fock up to forces (complete) and Hessians (minus the orbital response).
+4. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
 
-## compilation
 Compilation of the generated library is straightforward:
-  1. Unpack the library: <tt>tar -xvzf libint-2.x.y-stable.tgz</tt>
-  2. <tt>cd libint-2.x.y-stable</tt>
-  3. <tt>./configure --prefix=.... CXX=... CXXFLAGS=....</tt>
+  1. Unpack the library: <tt>tar -xvzf libint-2.x.y.tgz</tt>
+  2. <tt>cd libint-2.x.y</tt>
+  3. <tt>./configure --prefix=[installation prefix] CXX=[C++ compiler] CXXFLAGS=[C++ compiler flags]</tt>
   4. <tt>make</tt>
-  4. optional: <tt>make check</tt>
-  5. <tt>make install</tt>
+  5. optional: <tt>make check</tt>
+  6. <tt>make install</tt>
+
+To enable Fortran bindings generation add `--enable-fortran` to the configure command line, and set the `FC` environment variable to the Fortran compiler you want to use.
 
 ## optimization notes
 To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
