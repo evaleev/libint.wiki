@@ -4,7 +4,7 @@
 
 # intro
 
-This document describes the features of the "modern" C++ libint interface (version 2.5.0). To get a quick feel the interface see:
+This document describes the features of the "modern" C++ libint interface (version 2.6.0). To get a quick feel the interface see:
 
 1. a simple direct closed-shell Hartree-Fock energy code: `tests/hartree-fock/hartree-fock.cc`
 2. a more elaborate (shared-memory) parallel code for closed-shell Hartree-Fock energy (+ forces and _core_ hessian (i.e. sans orbital response)) with efficiency comparable to production codes: `tests/hartree-fock/hartree-fock++.cc`
@@ -16,7 +16,7 @@ This document describes the features of the "modern" C++ libint interface (versi
 To be able to use the C++11 interface you will need to have the following: 
 
 1. C++ compiler that supports C++11 standard. C++11 standard is the _third_ most recent C++ international standard for C++, hence most modern compilers support it fully. Most compilers will default to C++11 or later, but if yours does not you will need to use `-std=c++11` compiler flag to turn this support on.
-2. libint _library_, configured (`./configure ...`), compiled (`make`) and installed (`make install`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.4.2/libint-2.4.2.tgz) . You will need to specify the location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
+2. libint _library_, configured (`cmake ...`) and installed (`cmake --target install...`). To get started you could try [this library](https://github.com/evaleev/libint/releases/download/v2.6.0-beta.3/libint-2.6.0-beta.3.tgz) . In cmake you can just do `find_package(Libint2)`; if compiling a program that depends on libint manually you will need to specify the location of libint headers (`-I/libint_prefix/include`, where `libint_prefix` is the installation prefix specified when you configured libint; by default it's `/usr/local`). You will also need to specify the location of libint library (`-L/libint_prefix/lib`).
 3. [Eigen C++ library](eigen.tuxfamily.org/): a headers-only (i.e. no need to compile) linear algebra library. Download, unpack, and pass the location to the compiler (`-I/path/to/eigen/directory`).
 
 ***
@@ -136,6 +136,8 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 | `Operator::cgtg`                 | contracted Gaussian geminal, ![$f^{\text{cGTG}}_{12} \equiv \sum\limits_{i=1}^{n} c_i \exp(-\alpha_i r_{12}^2)$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%20%5Cequiv%20%5Csum%5Climits_%7Bi%3D1%7D%5E%7Bn%7D%20c_i%20%5Cexp%28-%5Calpha_i%20r_%7B12%7D%5E2%29) | `std::vector<std::pair<Real, Real>> = {}`, vector of ![$\{c_i, \alpha_i\}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5C%7Bc_i%2C%20%5Calpha_i%5C%7D) pairs |
 | `Operator::cgtg_x_coulomb`       | contracted Gaussian geminal times Coulomb, ![$f^{\text{cGTG}}_{12}/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D/r_%7B12%7D) | same as `Operator::cgtg`|
 | `Operator::delcgtg2`             |gradient norm of contracted Gaussian geminal, ![$\|\nabla \dot f^{\text{cGTG}}_{12}\|^2$](https://latex.codecogs.com/svg.latex?%5Cinline%20%7C%20%5Cnabla%20%5Cdot%20f%5E%7B%5Ctext%7BcGTG%7D%7D_%7B12%7D%7C%5E2) | same as `Operator::cgtg`|
+| `Operator::stg`                 | Slater geminal, ![$f^{\text{STG}}_{12} \equiv \exp(-\zeta r_{12})$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BSTG%7D%7D_%7B12%7D%20%5Cequiv%20%5Cexp%28-%5Czeta%20r_%7B12%7D%29) | `Real = 0`, geminal exponent parameter ![$\zeta$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Czeta) |
+| `Operator::yukawa`       | Slater geminal times Coulomb, ![$f^{\text{STG}}_{12}/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20f%5E%7B%5Ctext%7BSTG%7D%7D_%7B12%7D/r_%7B12%7D) | same as `Operator::stg`|
 | `Operator::r12`                  | the anti-Coulomb kernel, ![$r_{12} \equiv \|\vec{r}_1 - \vec{r}_2\|$](https://latex.codecogs.com/svg.latex?%5Cinline%20r_%7B12%7D%20%5Cequiv%20%7C%5Cvec%7Br%7D_1%20-%20%5Cvec%7Br%7D_2%7C) | none |
 | `Operator::erf_coulomb`          | the erf-attenuated Coulomb kernel, ![$\text{erf}(\omega r_{12})/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Ctext%7Berf%7D%28%5Comega%20r_%7B12%7D%29/r_%7B12%7D) | `Real = 0`, attenuation parameter ![$\omega$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Comega) |
 | `Operator::erfc_coulomb`         | the erfc-attenuated Coulomb kernel, ![$\text{erfc}(\omega r_{12})/r_{12}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Ctext%7Berfc%7D%28%5Comega%20r_%7B12%7D%29/r_%7B12%7D) | `Real = 0`, attenuation parameter ![$\omega$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Comega)|
