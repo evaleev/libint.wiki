@@ -85,6 +85,7 @@ Prerequisites:
 1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
 2. [CMake](https://cmake.org/)
 3. [Ninja](https://ninja-build.org/) or [GNU Make](https://www.gnu.org/software/make/); the use of Ninja is **strongly** recommended!
+  - On MacOS the default `ar` program lacks support for response files (e.g., https://github.com/evaleev/libint/issues/135 and see https://gitlab.kitware.com/cmake/cmake/issues/16731). Thus you should install the GNU `ar` program (e.g., using HomeBrew: `brew install binutils`) and tell CMake to use it (e.g., add `-DCMAKE_AR=/usr/local/opt/binutils/bin/ar` to the CMake command line).
 4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API.
 5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor .
 6. (optional) a Fortran 2003 compiler to enable Fortran bindings generation

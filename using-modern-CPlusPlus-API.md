@@ -39,7 +39,7 @@ To bootstrap libint call `initialize()`. When you are done, call `finalize()`. B
 #include <libint2.hpp>
 
 int main(int argc, char* argv[]) {
-  libint2::initialize();  // safe to use libint now
+  libint2::initialize();  // safe to use libint now .. do `libint2::initialize(true)` to produce diagnostic messages
 
   // all other code snippets go here
 
