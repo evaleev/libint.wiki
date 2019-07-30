@@ -98,7 +98,7 @@ Compilation of the generated library is straightforward:
   5. optional: <tt>cmake --build . --target check</tt>
   6. <tt>cmake --build . --target install</tt>
 
-To enable Fortran bindings generation add `-DENABLE_FORTRAN` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use.
+To enable Fortran bindings generation add `-DENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use.
 
 ## configuring and building libint library of version 2.5.0 and older
 
