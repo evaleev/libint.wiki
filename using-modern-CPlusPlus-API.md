@@ -284,13 +284,13 @@ Computing shell-sets of multiple related operators together is again done for th
 
 Similarly, an engine constructed with `Operator::emultipole2` will return _10_ shell blocks at a time. The first 4 are the same as in the `emultipole1` case, followed by the 6 unique components of the Cartesian quadrupole operators: xx, xy, xz, yy, yz, and zz.
 
-It is sometimes conventient to evaluate target integrals multiplied by some constant scalar factor. It is possible to pass the scaling factor to the engine via `Engine::set_scale()` before calling `compute():
+It is sometimes conventient to evaluate target integrals multiplied by some constant scalar factor. It is possible to pass the scaling factor to the engine via `Engine::prescale_by()` before calling `compute():
 ```C++
-mu_engine.set_scale(2);
-assert(mu_engine.scale() == 2);
+mu_engine.prescale_by(2);
+assert(mu_engine.prescaled_by() == 2);
 // now mu_engine.compute() returns target integrals scaled by 2
 ```
-The engine's scaling factor can be reset as often as necessary. Copies on an engine inherit its scaling factor. Note that scaling of the integrals happens before screening, so it may be needed to adjust the precision accordingly.
+The engine's scaling factor can be reset as often as necessary. Copies on an engine inherit its scaling factor. Note that scaling of the integrals happens before screening (hence `prescale`), so it may be needed to adjust the precision accordingly.
 
 NB The method by which the integrals are returned has changed in version 2.2 in order to minimize the number of copies performed by `Engine::compute` internally. Instead of returning
 a pointer to the beginning of a memory region containing the consecutive shell-sets of integrals, `compute` sets the pointers to each shell-set in the vector of pointers the reference to which is obtained by `Engine::results()`. If all integrals are zero, the first element of this vector will be `nullptr` (again, this is more efficient than filling in memory block with zeroes).
