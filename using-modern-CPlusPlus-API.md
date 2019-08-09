@@ -175,7 +175,26 @@ Making engines for _two_-body integrals is equally simple:
 Engine eri_engine(Operator::coulomb, obs.max_nprim(), obs.max_l());
 ```
 
-Several other kernel types are supported, all of these appear in explicitly correlated methods. For example, to compute integrals over a contracted Gaussian-Type Geminals (cGTG), _f(r12) = 0.1 exp(-0.2 r12<sup>2</sup>) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
+Several other two-body kernel types are supported. For example, range-separated DFT methods require integrals over erf(c)-attenuated Coulomb kernel:
+```C++
+double omega = 1.2;
+Engine erfcoulomb_engine(Operator::erf_coulomb, obs.max_nprim(), obs.max_l());
+erfcoulomb_engine.set_params(omega);
+```
+Exponentially-attenuated Coulomb (aka Yukawa) kernel is also supported as of version 2.6.0:
+```C++
+double gamma = 1.0;
+Engine yukawa_engine(Operator::yukawa, obs.max_nprim(), obs.max_l());
+yukawa_engine.set_params(gamma);
+```
+
+Explicitly correlated (R12/F12) methods typically use exponential (Slater-type) correlation kernel, whose integrals are available in libint 2.6.0 and later:
+```C++
+double gamma = 1.0;
+Engine stg_engine(Operator::stg, obs.max_nprim(), obs.max_l());
+stg_engine.set_params(gamma);
+```
+Prior to 2.6.0 integrals over Slater-type geminal kernel were computed by expanding it into Gaussian geminals. Several integrals over general contracted Gaussian geminal are supported and can be used to evaluate integrals over suitably-well-behaved spherically-symmetric geminals. For example, to compute integrals over a contracted Gaussian-Type Geminals (cGTG), _f(r12) = 0.1 exp(-0.2 r12<sup>2</sup>) - 0.3 exp(-0.4 r12) + 0.5 exp(-0.6 r12)_, use this code:
 ```C++
 vector<pair<double,double>> cgtg_params{{0.2,0.1}, {0.4,-0.3}, {0.6, 0.5}};
 Engine cgtg_engine(Operator::cgtg, obs.max_nprim(), obs.max_l());
@@ -187,18 +206,10 @@ cgtg_engine.set_params(cgtg_params);
 //                    numeric_limits<double>::epsilon(),  // precision
 //                    cgtg_params);
 ```
-
 Other kernel types derived from cGTG are used similarly:
 ```C++
 Engine cgtg_coulomb_engine(obs.max_nprim(), obs.max_l());
 cgtg_coulomb_engine.set_params(cgtg_params);
-```
-
-Lastly, here's how to compute the erf-attenuated coulomb integrals:
-```C++
-double omega = 1.2;
-Engine erfcoulomb_engine(Operator::erf_coulomb, obs.max_nprim(), obs.max_l());
-erfcoulomb_engine.set_params(omega);
 ```
 
 ## compute integrals
