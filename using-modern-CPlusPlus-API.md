@@ -290,7 +290,7 @@ mu_engine.prescale_by(2);
 assert(mu_engine.prescaled_by() == 2);
 // now mu_engine.compute() returns target integrals scaled by 2
 ```
-The engine's scaling factor can be reset as often as necessary. Copies on an engine inherit its scaling factor. Note that scaling of the integrals happens before screening (hence `prescale`), so it may be needed to adjust the precision accordingly.
+The engine's scaling factor can be reset as often as necessary. Copies on an engine inherit its scalucing factor. Note that scaling of the integrals happens before screening (hence `prescale`), so it may be needed to adjust the precision accordingly.
 
 NB The method by which the integrals are returned has changed in version 2.2 in order to minimize the number of copies performed by `Engine::compute` internally. Instead of returning
 a pointer to the beginning of a memory region containing the consecutive shell-sets of integrals, `compute` sets the pointers to each shell-set in the vector of pointers the reference to which is obtained by `Engine::results()`. If all integrals are zero, the first element of this vector will be `nullptr` (again, this is more efficient than filling in memory block with zeroes).
