@@ -325,8 +325,8 @@ By default, libint follows a _revised_ Common Component Architecture (CCA) stand
 | --------     | ------           |
 | 0  | 1 |
 | 1  | ![$y, z, x$](https://latex.codecogs.com/svg.latex?%5Cinline%20y%2Cz%2Cx) |
-| 2  | ![$\sqrt{3}xy, \sqrt{3}yz, z^2 - (x^2+y^2)/2, \sqrt{3}xz, (x^2-y^2)/\sqrt{2}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Csqrt%7B3%7Dxy%2C%20%5Csqrt%7B3%7Dyz%2C%20z%5E2%20-%20%28x%5E2&plus;y%5E2%29/2%2C%20%5Csqrt%7B3%7Dxz%2C%20%28x%5E2-y%5E2%29/%5Csqrt%7B2%7D) |
-| 3  | ![$\sqrt{3}xy, \sqrt{3}yz, z^2 - (x^2+y^2)/2, \sqrt{3}xz, \sqrt{3}(x^2-y^2)/2$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Csqrt%7B3%7Dxy%2C%20%5Csqrt%7B3%7Dyz%2C%20z%5E2%20-%20%28x%5E2&plus;y%5E2%29/2%2C%20%5Csqrt%7B3%7Dxz%2C%20%5Csqrt%7B3%7D%28x%5E2-y%5E2%29/2) |
+| 2  | ![$\sqrt{3}xy, \sqrt{3}yz, z^2 - (x^2+y^2)/2, \sqrt{3}xz, (x^2-y^2)/\sqrt{2}$](https://latex.codecogs.com/svg.latex?%5Cinline%20%5Csqrt%7B3%7Dxy%2C%20%5Csqrt%7B3%7Dyz%2C%20z%5E2%20-%20%28x%5E2&plus;y%5E2%29/2%2C%20%5Csqrt%7B3%7Dxz%2C%20%5Csqrt%7B3%7D%28x%5E2-y%5E2%29/2) |
+| 3  | ![$$]() |
  - Nonstandard (non-CCA) orderings of solid harmonics shells can be specified by giving configure the `--with-shgauss-ordering` option when configuring the libint compiler, before generating a libint library. The only non-CCA choice right now is the ordering used in the [Gaussian](http://gaussian.com/) program, defined as follows: ![$R^{+}_{l,0}, R^{+}_{l,1}, R^{-}_{l,1}, R^{+}_{l,2}, R^{-}_{l,2}, \dots$](https://latex.codecogs.com/svg.latex?%5Cinline%20R%5E%7B&plus;%7D_%7Bl%2C0%7D%2C%20R%5E%7B&plus;%7D_%7Bl%2C1%7D%2C%20R%5E%7B-%7D_%7Bl%2C1%7D%2C%20R%5E%7B&plus;%7D_%7Bl%2C2%7D%2C%20R%5E%7B-%7D_%7Bl%2C2%7D%2C%20%5Cdots)
 - Every function in a solid harmonic shell is normalized to unity.
 
