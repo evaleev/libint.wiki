@@ -77,16 +77,16 @@ this will produce a tarball of libint library that is suitable for independent d
 -----------------------------------------------------------------------------
 # compiling libint library 
 
-Version 2.5.0 and older of the exported libint library is built using GNU Autoconf and [GNU Make](https://www.gnu.org/software/make/). *As of version 2.6.0 the Autoconf build is deprecated*; the exported libint library should be configured with [CMake](https://cmake.org/) and built with [any CMake-supported generator](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html), e.g. Ninja and GNU Make.
+Version 2.5.0 and older of the exported libint library is built using GNU Autoconf and [GNU Make](https://www.gnu.org/software/make/). *As of version 2.6.0 the Autoconf build is deprecated*; the exported libint library should be configured with [CMake](https://cmake.org/) and built with [any CMake-supported generator](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html), e.g. Ninja and GNU Make. **Only CMake-based build will be discussed**.
 
-## configuring and building libint library of version 2.6.0 and higher
+## configuring and building libint library (version 2.6.0 and higher)
 
 Prerequisites:
 1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
 2. [CMake](https://cmake.org/)
 3. [Ninja](https://ninja-build.org/) or [GNU Make](https://www.gnu.org/software/make/); the use of Ninja is **strongly** recommended!
   - On MacOS the default `ar` program lacks support for response files (e.g., https://github.com/evaleev/libint/issues/135 and see https://gitlab.kitware.com/cmake/cmake/issues/16731). Thus you should install the GNU `ar` program (e.g., using HomeBrew: `brew install binutils`) and tell CMake to use it (e.g., add `-DCMAKE_AR=/usr/local/opt/binutils/bin/ar` to the CMake command line).
-4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API.
+4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API; as of version 2.7.0-beta.3 the Eigen library will be required by default, add `-DREQUIRE_CXX_API=OFF` to the CMake configure line to disable the search for Eigen if you only need the C API.
 5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor .
 6. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
 
@@ -100,37 +100,21 @@ Compilation of the generated library is straightforward:
 
 To enable Fortran bindings generation add `-DENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use.
 
-## configuring and building libint library of version 2.5.0 and older
-
-Prerequisites:
-1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
-2. [GNU Make](https://www.gnu.org/software/make/)
-3. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to compile additional validation tests. For thorough validation Libint uses two implementations of integral-direct Hartree-Fock (source located under <tt>tests/hartree-fock</tt>):
-    - <tt>hartree-fock.cc</tt> is a minimal implementation primarily used for teaching purposes
-    - <tt>hartree-fock++.cc</tt> is a complete shared-memory parallel implementation of Hartree-Fock up to forces (complete) and Hessians (minus the orbital response).
-4. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
-
-Compilation of the generated library is straightforward:
-  1. Unpack the library: <tt>tar -xvzf libint-2.x.y.tgz</tt>
-  2. <tt>cd libint-2.x.y</tt>
-  3. <tt>./configure --prefix=[installation prefix] CXX=[C++ compiler] CXXFLAGS=[C++ compiler flags]</tt>
-  4. <tt>make</tt>
-  5. optional: <tt>make check</tt>
-  6. <tt>make install</tt>
-
-To enable Fortran bindings generation add `--enable-fortran` to the configure command line, and set the `FC` environment variable to the Fortran compiler you want to use.
-
 ## optimization notes
 To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
 
 Other important configure flags are described in the next section.
 
 -----------------------------------------------------------------------------
-# libint library configure options
+# libint library configuration options
 
-Besides the `--prefix` option and `CXX` and `CXXFLAGS` environment variables, the following configure options may be necessary/useful:
+Besides the standard `CMAKE_INSTALL_PREFIX`, `CMAKE_CXX_COMPILER`, `CMAKE_CXX_FLAGS` variables, the following CMake variables may be necessary/useful:
 
-* <b>--with-real-type=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. <b>N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!</b> The following values are valid:
+* <b>REQUIRE_CXX_API={ON,OFF}</b> controls whether the C++ API is required or not; the default is `ON`.
+* <b>ENABLE_FORTRAN={ON,OFF}</b> controls whether the Libint2 Fortran module is built; the default is `OFF`.
+* <b>LIBINT2_BUILD_SHARED_AND_STATIC_LIBS={ON,OFF}</b> controls whether both shared and static versions of the library will be built; the default is `OFF`.
+* <b>LIBINT2_SHGAUSS_ORDERING={standard,gaussian}</b> controls the ordering of solid harmonics Gaussians within shells when the C++ API is used; the default is `standard`.
+* <b>LIBINT2_REALTYPE=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. <b>N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!</b> The following values are valid:
     * `float` -- single-precision floating-point number;
     * `libint2::simd::VectorAVXDouble` -- vector of 4 packed doubles that can be used with [AVX](http://en.wikipedia.org/wiki/Advanced_Vector_Extensions) instructions available on reasonably-modern x86 hardware (starting with Intel Sandy Bridge and AMD Bulldozer microarchitectures, available in processors since 2011);
     * `libint2::simd::VectorSSEDouble` -- vector of 2 packed doubles that can be used with [SSE2](http://en.wikipedia.org/wiki/SSE2) instructions available on all x86 platforms, including those released before 2011;
@@ -151,7 +135,7 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 # using libint library
 
 1. if you use C++11 or later (<b>strongly recommended</b>): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API).
-2. if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
+2. if you use pre-2011 C++, C, pre-2003 Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
 -----------------------------------------------------------------------------
 # platform-specific notes
