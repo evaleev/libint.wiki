@@ -147,7 +147,7 @@ The first parameter to the constructor of `Engine` is a value of `enum class Ope
 Note that if you want to compute integrals over multiple basis sets, the second and third params (`max_prim` and `max_l`) must be the maximum values of all basis sets that you need to use. These parameters will determine how much memory each engine will reserve.
 
 In this example only 3 parameters are provided to the constructor; these parameters do not have
-defaults and can always be specified. Several more parameters can be set to non-default values. The most important is the fourth parameter that specifies the order of geometrical derivatives. Its default value is 0, i.e. the engine will compute non-differentiated integrals by default. The maximum allowed value is 2 (can be increased, if needed: please contact the developer). Other defaulted parameters will be illustrated below.
+defaults and can always be specified. Several more parameters can be set to non-default values. The most important is the fourth parameter that specifies the order of geometric derivatives. Its default value is 0, i.e. the engine will compute non-differentiated integrals by default. The maximum allowed value is 2 (can be increased, if needed: please contact the developer). Other defaulted parameters will be illustrated below.
 
 Making engines for some types of integrals may require additional parameters to define the operator. For example, nuclear attraction integrals (integrals of the Coulomb potential due to the point charges) need to know where the charges are located. This information can be
 provided to the constructor, or by using `Engine::set_params()` method:
@@ -348,6 +348,7 @@ Shell-sets (or, shell blocks) are packed similarly to how matrices are packed in
 ### Geometric derivatives
 - libint currently supports computation of arbitrary-order geometric derivative integrals,
   however the interface only exposes up to 2nd derivatives.
+- N.B. geometric derivatives denote derivatives of the integral with respect to the shell origins; total derivatives with respect to geometric coordinates in the case where multiple shells share the same center can be computed trivially.
 - The number of derivatives depends on the derivative order, number of Gaussian functions in the integral, and whether the operator is depends on geometric coordinates or not:
   - _Position-independent_ operators (all two-body operators, plus overlap and kinetic energy operators) and well as some _position-dependent_ operators (multipole operators): the number of derivatives of order _n_ of an integral over _k_ Gaussians is computed as _(3*k) * (3*k+1) * ... * (3*k+n-1) / n!_. For example:
     - number of 1st derivatives of 2-center integrals = 6, ordered as: d/dx<sub>1</sub> d/dy<sub>1</sub>, d/dz<sub>1</sub>, d/dx<sub>2</sub>, d/dy<sub>2</sub>, d/dz<sub>2</sub>, where d/dx<sub>1</sub> is the derivative with respect to the x coordinate of the first shell in the integral
