@@ -93,12 +93,12 @@ Prerequisites:
 Compilation of the generated library is straightforward:
   1. Unpack the library: <tt>tar -xvzf libint-2.x.y.tgz</tt>
   2. <tt>cd libint-2.x.y</tt>
-  3. <tt>cmake . -DCMAKE_INSTALL_PREFIX=[installation prefix] -DCMAKE_CXX_COMPILER=[C++ compiler] CXXFLAGS=[C++ compiler flags]</tt> ; out-of-source builds are also supported
+  3. <tt>cmake . -DCMAKE_INSTALL_PREFIX=[installation prefix] -DCMAKE_CXX_COMPILER=[C++ compiler] -DCMAKE_CXX_FLAGS=[C++ compiler flags]</tt> ; out-of-source builds are also supported
   4. <tt>cmake --build .</tt>
   5. optional: <tt>cmake --build . --target check</tt>
   6. <tt>cmake --build . --target install</tt>
 
-To enable Fortran bindings generation add `-DENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use.
+To enable Fortran bindings generation add `-DENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use, or, alternatively, pass the compiler on the `cmake` command line as `-DCMAKE_Fortran_COMPILER=[/path/to/fortran/compiler]`.
 
 ## optimization notes
 To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
