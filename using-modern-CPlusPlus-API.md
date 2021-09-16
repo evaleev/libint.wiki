@@ -346,8 +346,8 @@ Shell-sets (or, shell blocks) are packed similarly to how matrices are packed in
 - Shell-sets of operator sets laid out so that the operator index is most significant. E.g. the (_p_|_p_) shell-set of operator set `emultipole1` is laid out with all overlap integrals first (shell-set 0), then all x-dipole integrals (shell-set 1), etc.: (x|x), (x|y), (x|z), (y|x), (y|y), (y|z), (z|x), (z|y), (z|z), (x|μ<sub>x</sub>|x), (x|μ<sub>x</sub>|y), (x|μ<sub>x</sub>|z), (y|μ<sub>x</sub>|x), (y|μ<sub>x</sub>|y), (y|μ<sub>x</sub>|z), (z|μ<sub>x</sub>|x), (z|μ<sub>x</sub>|y), (z|μ<sub>x</sub>|z), (x|μ<sub>y</sub>|x), (x|μ<sub>y</sub>|y), (x|μ<sub>y</sub>|z), (y|μ<sub>y</sub>|x), (y|μ<sub>y</sub>|y), (y|μ<sub>y</sub>|z), (z|μ<sub>y</sub>|x), (z|μ<sub>y</sub>|y), (z|μ<sub>y</sub>|z), (x|μ<sub>z</sub>|x), (x|μ<sub>z</sub>|y), (x|μ<sub>z</sub>|z), (y|μ<sub>z</sub>|x), (y|μ<sub>z</sub>|y), (y|μ<sub>z</sub>|z), (z|μ<sub>z</sub>|x), (z|μ<sub>z</sub>|y), (z|μ<sub>z</sub>|z).
 
 ### Geometric derivatives
-- libint currently supports computation of arbitrary-order geometric derivative integrals,
-  however the interface only exposes up to 2nd derivatives.
+- libint currently supports computation of arbitrary-order geometric derivative integrals;
+  this interface has supported arbitrary-order derivatives since version 2.7.0 (versions 2.6.0 and older only exposed up to 2nd-order derivatives of 2-body integrals).
 - N.B. geometric derivatives denote derivatives of the integral with respect to the shell origins; total derivatives with respect to geometric coordinates in the case where multiple shells share the same center can be computed trivially.
 - The number of derivatives depends on the derivative order, number of Gaussian functions in the integral, and whether the operator is depends on geometric coordinates or not:
   - _Position-independent_ operators (all two-body operators, plus overlap and kinetic energy operators) and well as some _position-dependent_ operators (multipole operators): the number of derivatives of order _n_ of an integral over _k_ Gaussians is computed as _(3*k) * (3*k+1) * ... * (3*k+n-1) / n!_. For example:
