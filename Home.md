@@ -86,7 +86,7 @@ Prerequisites:
 2. [CMake](https://cmake.org/)
 3. [Ninja](https://ninja-build.org/) or [GNU Make](https://www.gnu.org/software/make/); the use of Ninja is **strongly** recommended!
   - On MacOS the default `ar` program lacks support for response files (e.g., https://github.com/evaleev/libint/issues/135 and see https://gitlab.kitware.com/cmake/cmake/issues/16731). Thus you should install the GNU `ar` program (e.g., using HomeBrew: `brew install binutils`) and tell CMake to use it (e.g., add `-DCMAKE_AR=/usr/local/opt/binutils/bin/ar` to the CMake command line).
-4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API; as of version 2.7.0-beta.3 the Eigen library will be required by default, add `-DREQUIRE_CXX_API=OFF` to the CMake configure line to disable the search for Eigen if you only need the C API.
+4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API; as of version 2.7.0-beta.3 the Eigen library will be required by default, add `-DREQUIRE_CXX_API=OFF` (`-DLIBINT2_REQUIRE_CXX_API=OFF` for versions >=2.12.0) to the CMake configure line to disable the search for Eigen if you only need the C API.
 5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor .
 6. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
 
@@ -98,7 +98,7 @@ Compilation of the generated library is straightforward:
   5. optional: <tt>cmake --build . --target check</tt>
   6. <tt>cmake --build . --target install</tt>
 
-To enable Fortran bindings generation add `-DENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use, or, alternatively, pass the compiler on the `cmake` command line as `-DCMAKE_Fortran_COMPILER=[/path/to/fortran/compiler]`.
+To enable Fortran bindings generation add `-DLIBINT2_ENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use, or, alternatively, pass the compiler on the `cmake` command line as `-DCMAKE_Fortran_COMPILER=[/path/to/fortran/compiler]`.
 
 ## optimization notes
 To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
@@ -110,8 +110,8 @@ Other important configure flags are described in the next section.
 
 Besides the standard `CMAKE_INSTALL_PREFIX`, `CMAKE_CXX_COMPILER`, `CMAKE_CXX_FLAGS` variables, the following CMake variables may be necessary/useful:
 
-* <b>REQUIRE_CXX_API={ON,OFF}</b> controls whether the C++ API is required or not; the default is `ON`.
-* <b>ENABLE_FORTRAN={ON,OFF}</b> controls whether the Libint2 Fortran module is built; the default is `OFF`.
+* <b>LIBINT2_REQUIRE_CXX_API={ON,OFF}</b> controls whether the C++ API is required or not; the default is `ON`.
+* <b>LIBINT2_ENABLE_FORTRAN={ON,OFF}</b> controls whether the Libint2 Fortran module is built; the default is `OFF`.
 * <b>LIBINT2_BUILD_SHARED_AND_STATIC_LIBS={ON,OFF}</b> controls whether both shared and static versions of the library will be built; the default is `OFF`.
 * <b>LIBINT2_SHGAUSS_ORDERING={standard,gaussian}</b> controls the ordering of solid harmonics Gaussians within shells when the C++ API is used; the default is `standard`.
 * <b>LIBINT2_REALTYPE=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. <b>N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!</b> The following values are valid:
