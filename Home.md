@@ -158,7 +158,7 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 # using libint library
 
 1. if you use C++11 or later (**strongly recommended**): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API).
-2. if you use pre-2011 C++, C, pre-2003 Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
+2. if you use pre-2011 C++, C, pre-2003 Fortran, or any other language, refer to the <a href="https://sourceforge.net/projects/libint/files/libint-for-beginners/progman-2.0.3-stable.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
 -----------------------------------------------------------------------------
 # platform-specific notes
