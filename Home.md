@@ -4,11 +4,15 @@
 Before you read on:
 
 * If you want to know how to _use_ a libint library in your code:
-  - if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API) instead.
-  - if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a>.
-* If you want to know how to _generate_ a libint _library_ using the libint _compiler_ , first make sure you really need to do that:
-  - if all you want is a basic library that computes integrals necessary to compute energies, use the pre-generated library labeled "lmax=6 library (standard ints only)" from the [latest release](https://github.com/evaleev/libint/releases/latest) of Libint;
-  - many codes using libint, e.g. orca and mpqc, already include an appropriately configured libint library and you do not need to generate it yourself;
+  - obtain a libint library:
+    - If you want a pre-built Libint library, packages may be available through your package manager
+    - Or build yourself from a pre-generated library tarball from the [latest release](https://github.com/evaleev/libint/releases/latest)
+      - skip to the [compiling libint library](#compiling-libint-library) section below.
+  - learn how to use the libint library:
+    - if you use C++11 or later (strongly recommended): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API) instead.
+    - if you use pre-2011 C++, C, Fortran, or any other language, refer to the <a href="https://sourceforge.net/projects/libint/files/libint-for-beginners/progman-2.0.3-stable.pdf/download">Libint Programmer's Manual</a>.
+* If you want to know how to _generate_ a custom libint _library_ using the libint _compiler_:
+  - many codes using libint, e.g. orca and psi4, already include an appropriately configured libint library and you do not need to generate it yourself;
   - if you _do_ need to make a custom library, _read on_.
 
 -----------------------------------------------------------------------------
@@ -19,13 +23,15 @@ The primary reason to use libint compiler is to generate custom Libint libraries
 -----------------------------------------------------------------------------
 # prerequisites
 
-1. Robust C++ compiler with "some" C++11 support;
-2. Recent <a href="http://www.boost.org/">boost</a> library;
-3. Recent <a href="http://gmplib.org/">GMP</a> library, including C++ support;
-4. (optional) Recent <a href="http://mpfr.org/">MPFR</a> library for high-precision (>64bit) testing of the computed integrals;
-5. Standard GNU toolchain (make, tar, autoconf);
-6. <a href="http://www.doxygen.org/">doxygen</a> and <a href="http://www.latex-project.org/">latex</a> to make compiler documentation.
-7. <a href="http://git-scm.com/">Git</a> client.
+For building the libint compiler:
+
+1. C++ compiler that supports C++11 standard;
+2. [CMake](https://cmake.org/) 3.19 or higher;
+3. [Ninja](https://ninja-build.org/) build system (strongly recommended) or GNU Make;
+4. [Boost](https://www.boost.org/) library (1.57 or higher, header-only);
+5. [GMP](https://gmplib.org/) library, including C++ support (gmpxx);
+6. (optional) [MPFR](https://www.mpfr.org/) library for high-precision testing;
+7. [Git](https://git-scm.com/) client.
 
 -----------------------------------------------------------------------------
 
@@ -37,71 +43,88 @@ Or from the command line: <tt>git clone https://github.com/evaleev/libint.git</t
 -----------------------------------------------------------------------------
 # compiling libint compiler
 
-1. enter the top source directory
-2. <tt>./autogen.sh</tt>
-3. make a separate directory where you will build the compiler (<b>WARNING</b>: BUILD DIRECTORY CANNOT BE LOCATED WITHIN THE SOURCE TREE), and <tt>cd</tt> that directory
-4. run <tt>configure</tt> script with appropriate configure command-line options (see the next section for more info). All available options can be listed as such: <tt>[libint_srcdir]/configure --help</tt>. Some information can be passed to configure via standard environmental variables:
-    1. CPPFLAGS can be used if the boost library is not in the default compiler search path, e.g. <tt>/path/to/libint/source/configure CPPFLAGS='-I/path/to/boost'</tt>.
-    2. CXX can be used to specify the C++ compiler.
-    3. CXXFLAGS can be used to specify the C++ compiler flags.
+```bash
+git clone https://github.com/evaleev/libint.git
+cd libint
+cmake -S. -Bbuild -GNinja [options]
+cmake --build build --target build_libint
+```
+
+The compiler executable will be at `build/src/bin/libint/build_libint`.
+
+Common CMake variables:
+* `-DCMAKE_CXX_COMPILER=<compiler>` - specify the C++ compiler
+* `-DCMAKE_CXX_FLAGS=<flags>` - specify additional C++ compiler flags
+* `-DBOOST_ROOT=<path>` - hint location of Boost if not in default search path
+* `-DMultiprecision_ROOT=<path>` - hint location of GMP/MPFR
 
 -----------------------------------------------------------------------------
 # configuring libint compiler
 
-These are the most useful configure options:
+These are the most useful CMake options (pass via command-line as `-D<OPTION>=<VALUE>`):
 
-* <b>--enable-eri=N</b> Use this option to enable support for N-th order
-derivatives of (4-center) electron repulsion integrals. To disable support for ERIs set N to 'no', or use the --disable-eri option. By default, N=0 (i.e. no derivatives are requested).
-* <b>--enable-eri3=N</b> Same as --enable-eri, except for 3-center ERIs.
-* <b>--enable-eri2=N</b> Same as --enable-eri, except for 2-center ERIs.
-* <b>--with-max-am=L</b> Species the maximum angular momentum
-level for the Gaussian basis functions when computing electron repul-
-sion integrals. By default, integrals over g-type functions (L=4) are
-supported.
-* <b>--with-cartgauss-ordering=ORDER</b> Specifies the ordering of cartesian Gaussians in shells. The known values are:
-    - standard (default) -- the standard ordering (xxx, xxy, xxz, xyy, xyz, xzz, yyy, ...); this is ordering of the Common Component Architecture (CCA) standard for molecular integral data exchange described in <a href="http://dx.doi.org/10.1002/jcc.20815">“Components for Integral Evaluation in Quantum Chemistry”, J. P. Kenny, C. L. Janssen, E. F. Valeev, and T. L. Windus, J. Comp. Chem. 29, 562 (2008)</a>;
-    - intv3  -- the intv3 ordering (yyy, yyz, yzz, zzz, xyy, xyz, xzz, xxy, xxz, xxx) used the by IntV3, the default integral engine of <a href="www.mpqc.org">MPQC</a>; use this to make Libint and IntV3 engines in MPQC interoperable;
-    - gamess -- <a href="http://www.msg.ameslab.gov/gamess/">GAMESS</a> ordering (xxx, yyy, zzz, xxy, xxz, yyx, yyz, zzx, zzy, xyz)
-    - orca -- <a href="http://cec.mpg.de/forum/">ORCA</a> ordering (hydrid between GAMESS and standard);
-    - bagel -- <a href="nubakery.org">BAGEL</a> ordering;
-* <b>--with-shell-set=SET</b> The library will support computation of shell sets sets subject to these restrictions:
-    - standard -- standard ordering (default). For (ab|cd): l(a) >= l(b), l(c) >= l(d), l(a)+l(b) <= l(c)+l(d). For (b|cd): l(c) >= l(d).
-    - orca -- ORCA ordering. For (ab|cd): l(a) <= l(b), l(c) <= l(d), l(a) < l(c) || (l(a) == l(c) && l(b) < l(d)). For (b|cd): l(c) <= l(d).
+### Which integral classes and derivative levels:
+* **LIBINT2_ENABLE_ONEBODY=N** - Support up to N-th derivatives of 1-body integrals. Use -1 for OFF. [Default=0]
+* **LIBINT2_ENABLE_ERI=N** - Support up to N-th derivatives of 4-center ERIs. Use -1 for OFF. [Default=0]
+* **LIBINT2_ENABLE_ERI3=N** - Support up to N-th derivatives of 3-center ERIs. Use -1 for OFF. [Default=-1]
+* **LIBINT2_ENABLE_ERI2=N** - Support up to N-th derivatives of 2-center ERIs. Use -1 for OFF. [Default=-1]
+
+### Angular momentum:
+* **LIBINT2_MAX_AM=L** - Support Gaussians of angular momentum up to L. Can specify per-derivative level as semicolon-separated string, e.g., `"6;5;4"`. [Default=4]
+* **LIBINT2_OPT_AM=L** - Optimize maximally for up to angular momentum L (L <= max-am). [Default=(max_am/2)+1]
+
+### Ordering conventions:
+* **LIBINT2_CARTGAUSS_ORDERING=ORDER** - Ordering of cartesian Gaussians in shells. [Default=standard]
+    - `standard` -- CCA standard ordering (xxx, xxy, xxz, xyy, xyz, xzz, yyy, ...)
+    - `intv3` -- intv3 ordering (yyy, yyz, yzz, zzz, xyy, xyz, xzz, xxy, xxz, xxx)
+    - `gamess` -- GAMESS ordering (xxx, yyy, zzz, xxy, xxz, yyx, yyz, zzx, zzy, xyz)
+    - `orca` -- ORCA ordering (hybrid between GAMESS and standard)
+    - `bagel` -- BAGEL ordering
+* **LIBINT2_SHELL_SET=SET** - Shell set ordering restrictions. [Default=standard]
+    - `standard` -- For (ab|cd): l(a) >= l(b), l(c) >= l(d), l(a)+l(b) <= l(c)+l(d)
+    - `orca` -- ORCA ordering
+
+See [INSTALL.md](https://github.com/evaleev/libint/blob/master/INSTALL.md) for the complete list of options.
 
 -----------------------------------------------------------------------------
 # generating libint library
 
-this will produce a tarball of libint library that is suitable for independent distribution (it will have its own configure, etc.):
-  1. `make export`
+This will produce a tarball of libint library that is suitable for independent distribution (has its own CMakeLists.txt):
+
+```bash
+cmake --build build --target export
+```
+
+The tarball will be at `build/libint-<version>.tgz`.
 
 -----------------------------------------------------------------------------
-# compiling libint library 
+# compiling libint library
 
-Version 2.5.0 and older of the exported libint library is built using GNU Autoconf and [GNU Make](https://www.gnu.org/software/make/). *As of version 2.6.0 the Autoconf build is deprecated*; the exported libint library should be configured with [CMake](https://cmake.org/) and built with [any CMake-supported generator](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html), e.g. Ninja and GNU Make. **Only CMake-based build will be discussed**.
+The exported libint library should be configured with [CMake](https://cmake.org/) and built with [any CMake-supported generator](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html), e.g. Ninja and GNU Make.
 
-## configuring and building libint library (version 2.6.0 and higher)
+## prerequisites
 
-Prerequisites:
 1. C++ compiler that supports the 2011 ISO C++ Standard (any recent compiler will do).
 2. [CMake](https://cmake.org/)
 3. [Ninja](https://ninja-build.org/) or [GNU Make](https://www.gnu.org/software/make/); the use of Ninja is **strongly** recommended!
-  - On MacOS the default `ar` program lacks support for response files (e.g., https://github.com/evaleev/libint/issues/135 and see https://gitlab.kitware.com/cmake/cmake/issues/16731). Thus you should install the GNU `ar` program (e.g., using HomeBrew: `brew install binutils`) and tell CMake to use it (e.g., add `-DCMAKE_AR=/usr/local/opt/binutils/bin/ar` to the CMake command line).
-4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API; as of version 2.7.0-beta.3 the Eigen library will be required by default, add `-DREQUIRE_CXX_API=OFF` (`-DLIBINT2_REQUIRE_CXX_API=OFF` for versions >=2.12.0) to the CMake configure line to disable the search for Eigen if you only need the C API.
-5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor .
+4. (optional) [Eigen](http://eigen.tuxfamily.org/) library is necessary to enable C++11 API; as of version 2.7.0-beta.3 the Eigen library will be required by default, add `-DLIBINT2_REQUIRE_CXX_API=OFF` to the CMake configure line to disable the search for Eigen if you only need the C API.
+5. (optional) [Boost](http://boost.org/) Preprocessor library; if not found and Eigen library has been found, libint will use (and install) a bundled copy of Boost.Preprocessor.
 6. (optional) a Fortran 2003 compiler to enable Fortran bindings generation
 
-Compilation of the generated library is straightforward:
-  1. Unpack the library: <tt>tar -xvzf libint-2.x.y.tgz</tt>
-  2. <tt>cd libint-2.x.y</tt>
-  3. <tt>cmake . -DCMAKE_INSTALL_PREFIX=[installation prefix] -DCMAKE_CXX_COMPILER=[C++ compiler] -DCMAKE_CXX_FLAGS=[C++ compiler flags]</tt> ; out-of-source builds are also supported
-  4. <tt>cmake --build .</tt>
-  5. optional: <tt>cmake --build . --target check</tt>
-  6. <tt>cmake --build . --target install</tt>
+## configuring and building
 
-To enable Fortran bindings generation add `-DLIBINT2_ENABLE_FORTRAN=ON` to the `cmake` command line, and set the `FC` environment variable to the Fortran compiler you want to use, or, alternatively, pass the compiler on the `cmake` command line as `-DCMAKE_Fortran_COMPILER=[/path/to/fortran/compiler]`.
+Compilation of the generated library is straightforward:
+  1. Unpack the library: `tar -xvzf libint-2.x.y.tgz`
+  2. `cd libint-2.x.y`
+  3. `cmake -B build -DCMAKE_INSTALL_PREFIX=/path/to/install`
+  4. `cmake --build build`
+  5. optional: `cmake --build build --target check`
+  6. `cmake --build build --target install`
+
+To enable Fortran bindings generation add `-DLIBINT2_ENABLE_FORTRAN=ON` to the `cmake` command line.
 
 ## optimization notes
-To obtain peak performance it is <b>very important</b> to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
+To obtain peak performance it is **very important** to use the C++ compiler and compiler options that are appropriate for the given platform. It is impossible to provide specific recommendations for specific platforms. We recommend to use a vendor compiler (e.g., Intel) before trying clang++ and g++. In some situations, however, clang++ and g++ are known to outperform the x86 vendor compiler, so we recommend trying several compilers.
 
 Other important configure flags are described in the next section.
 
@@ -110,11 +133,11 @@ Other important configure flags are described in the next section.
 
 Besides the standard `CMAKE_INSTALL_PREFIX`, `CMAKE_CXX_COMPILER`, `CMAKE_CXX_FLAGS` variables, the following CMake variables may be necessary/useful:
 
-* <b>LIBINT2_REQUIRE_CXX_API={ON,OFF}</b> controls whether the C++ API is required or not; the default is `ON`.
-* <b>LIBINT2_ENABLE_FORTRAN={ON,OFF}</b> controls whether the Libint2 Fortran module is built; the default is `OFF`.
-* <b>LIBINT2_BUILD_SHARED_AND_STATIC_LIBS={ON,OFF}</b> controls whether both shared and static versions of the library will be built; the default is `OFF`.
-* <b>LIBINT2_SHGAUSS_ORDERING={standard,gaussian}</b> controls the ordering of solid harmonics Gaussians within shells when the C++ API is used; the default is `standard`.
-* <b>LIBINT2_REALTYPE=TYPE</b> specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. <b>N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!</b> The following values are valid:
+* **LIBINT2_REQUIRE_CXX_API={ON,OFF}** controls whether the C++ API is required or not; the default is `ON`.
+* **LIBINT2_ENABLE_FORTRAN={ON,OFF}** controls whether the Libint2 Fortran module is built; the default is `OFF`.
+* **LIBINT2_BUILD_SHARED_AND_STATIC_LIBS={ON,OFF}** controls whether both shared and static versions of the library will be built; the default is `OFF`.
+* **LIBINT2_SHGAUSS_ORDERING={standard,gaussian}** controls the ordering of solid harmonics Gaussians within shells when the C++ API is used; the default is `standard`.
+* **LIBINT2_REALTYPE=TYPE** specifies the floating-point data type used by the library. The default value for this option is `double` (double-precision floating-point representation of a real number). By overriding the default it is possible to customize the library to use a lower-precision representation (which typically results in a performance boost) and/or to generate [SIMD](http://en.wikipedia.org/wiki/SIMD) vectorized code. **N.B. C++11 interface cannot be currently used with SIMD vectorized libraries!** The following values are valid:
     * `float` -- single-precision floating-point number;
     * `libint2::simd::VectorAVXDouble` -- vector of 4 packed doubles that can be used with [AVX](http://en.wikipedia.org/wiki/Advanced_Vector_Extensions) instructions available on reasonably-modern x86 hardware (starting with Intel Sandy Bridge and AMD Bulldozer microarchitectures, available in processors since 2011);
     * `libint2::simd::VectorSSEDouble` -- vector of 2 packed doubles that can be used with [SSE2](http://en.wikipedia.org/wiki/SSE2) instructions available on all x86 platforms, including those released before 2011;
@@ -134,33 +157,53 @@ Vectorization of Libint is work in progress. However, by switching to AVX we see
 -----------------------------------------------------------------------------
 # using libint library
 
-1. if you use C++11 or later (<b>strongly recommended</b>): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API).
+1. if you use C++11 or later (**strongly recommended**): read [this](https://github.com/evaleev/libint/wiki/using-modern-CPlusPlus-API).
 2. if you use pre-2011 C++, C, pre-2003 Fortran, or any other language, refer to the <a href="http://sourceforge.net/projects/libint/files/libint-for-beginners/progman.pdf/download">Libint Programmer's Manual</a> for (brief) information on how to use the library in your code.
 
 -----------------------------------------------------------------------------
 # platform-specific notes
 
-## mac
-* Apple clang++ and <a href="http://www.macports.org/">MacPorts</a> g++ (4.8) both work with -std=c++11 flag
-* MacPorts gmp package works fine
-
-## linux
+none at the moment
 
 -----------------------------------------------------------------------------
 # program-specific notes
 
 ## mpqc4
-* standard configuration: <tt>'--enable-generic-code' '--with-max-am=6' '--with-opt-am=3' '--enable-eri3=0' '--enable-eri2=0' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh' '--enable-fma' '--disable-1body-property-derivs'</tt>
-* configuration prior to Jan. 8, 2015: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints'</tt>
-
-## gamess
-* standard configuration: <tt>'--enable-eri=0' '--with-max-am=7' '--with-opt-am=4' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=gamess'</tt>
+```
+cmake -GNinja \
+  -DLIBINT2_ENABLE_GENERIC_CODE=ON \
+  -DLIBINT2_MAX_AM="6;4;6" \
+  -DLIBINT2_OPT_AM="3;3;3" \
+  -DLIBINT2_ENABLE_ONEBODY=1 \
+  -DLIBINT2_ONEBODY_MAX_AM="6;4" \
+  -DLIBINT2_ENABLE_ERI=1 \
+  -DLIBINT2_ERI_MAX_AM="6;4" \
+  -DLIBINT2_ENABLE_ERI3=2 \
+  -DLIBINT2_ERI3_PURE_SH=ON \
+  -DLIBINT2_ERI3_MAX_AM="12;0;0" \
+  -DLIBINT2_ENABLE_ERI2=0 \
+  -DLIBINT2_ERI2_PURE_SH=ON \
+  -DLIBINT2_ERI2_MAX_AM=12 \
+  -DLIBINT2_GENERATE_FMA=ON \
+  -DLIBINT2_MULTIPOLE_MAX_ORDER=10
+  ...
+```
 
 ## orca
 * a libint library (version 2.0.2) is embedded in ORCA
-* standard configuration: <tt>'--enable-eri=2' '--enable-eri3=2' '--enable-eri2=2' '--with-max-am=7' '--with-opt-am=4' '--with-eri-max-am=7,4,3' '--with-eri-opt-am=4,3,2' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=orca' '--with-shell-set=orca' '--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt>
+```
+cmake -GNinja \
+  -DLIBINT2_ENABLE_ERI=2 -DLIBINT2_ENABLE_ERI3=2 -DLIBINT2_ENABLE_ERI2=2 \
+  -DLIBINT2_MAX_AM=7 -DLIBINT2_OPT_AM=4 \
+  -DLIBINT2_ERI_MAX_AM="7;4;3" -DLIBINT2_ERI_OPT_AM="4;3;2" \
+  -DLIBINT2_ENABLE_UNROLLING=0 \
+  -DLIBINT2_ENABLE_GENERIC_CODE=ON \
+  -DLIBINT2_CONTRACTED_INTS=ON \
+  -DLIBINT2_CARTGAUSS_ORDERING=orca \
+  -DLIBINT2_SHELL_SET=orca \
+  -DLIBINT2_ERI3_PURE_SH=ON -DLIBINT2_ERI2_PURE_SH=ON \
+  ...
+```
 
-## bagel
-* standard configuration: <tt>'--with-max-am=4' '--with-eri3-max-am=6' '--with-eri2-max-am=6' '--enable-eri3=1' '-enable-eri=1' '--enable-eri2=1' '--disable-unrolling' '--enable-generic-code' '--enable-contracted-ints' '--with-cartgauss-ordering=bagel'</tt>
-* if you want to use spherical Gaussians only add: <tt>'--enable-eri3-pure-sh' '--enable-eri2-pure-sh'</tt> (some tests may fail)
-* It appears that on a Mac Libint and BAGEL must be either both static or both shared (2/3/2014)
+## Psi4
+* Psi4 provisions a custom Libint2 library.
