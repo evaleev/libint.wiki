@@ -222,17 +222,17 @@ cgtg_coulomb_engine.set_params(cgtg_params);
 
 ### Generalized Gaussian potential operators (`q_gau` and `op_q_gau_op`)
 
-`Operator::q_gau` and `Operator::op_q_gau_op` use a unified core evaluator parameterized by a list of Gaussian primitives `{(alpha, coefficient)}` per center. All standard nuclear models are special cases:
+`Operator::q_gau` and `Operator::op_q_gau_op` use a unified core evaluator parameterized by a list of Gaussian primitives `{(alpha, coefficient)}` per center. Several standard atomic potentials and/or nuclear models are special cases:
 
 | Model                | Primitives `{alpha, coefficient}`                            | # primitives |
 |----------------------|--------------------------------------------------------------|:------------:|
-| Point nuclear        | `{INFINITY, 1.0}`                                           | 1            |
-| Gaussian nuclear     | `{xi(Z), 1.0}`                                              | 1            |
-| erf-attenuated       | `{omega*omega, 1.0}`                                        | 1            |
-| erfc-attenuated      | `{INFINITY, 1.0}, {omega*omega, -1.0}`                      | 2            |
-| erfx                 | `{INFINITY, sigma}, {omega*omega, -(sigma-lambda)}`          | 2            |
+| Point nucleus        | `{INFINITY, 1.0}`                                           | 1            |
+| Gaussian nucleus     | `{ξ(Z), 1.0}`                                              | 1            |
+| erf-attenuated       | `{ω*ω, 1.0}`                                        | 1            |
+| erfc-attenuated      | `{INFINITY, 1.0}, {ω*ω, -1.0}`                      | 2            |
+| erfx                 | `{INFINITY, σ}, {ω*ω, -(σ-λ)}`          | 2            |
 | SAP                  | `{INFINITY, 1.0}, {a1, c1/q}, {a2, c2/q}, ...`             | 1 + n        |
-| SAP + finite nuclear | `{xi(Z), 1.0}, {a1, c1/q}, {a2, c2/q}, ...`                | 1 + n        |
+| SAP + Gaussian nucleus | `{ξ(Z), 1.0}, {a1, c1/q}, {a2, c2/q}, ...`                | 1 + n        |
 
 Convenience functions create the per-center data:
 
@@ -243,16 +243,16 @@ using namespace libint2;
 auto atoms = read_dotxyz(input_file);
 auto point_charges = make_point_charges(atoms);
 
-// point nuclear model
+// point nuclei
 auto data_pt = make_q_gau_data(NuclearModel::PointCharge, atoms);
 
-// Gaussian (finite) nuclear model
+// single Gaussian (finite) nuclei
 auto data_gau = make_q_gau_data(NuclearModel::GaussianCharge, atoms);
 
-// point nuclear + SAP correction from a named basis set
+// point nuclei + SAP correction from a named basis set
 auto data_sap = make_q_gau_data(NuclearModel::PointCharge, atoms, "sap_grasp_large");
 
-// finite nuclear + SAP correction
+// Gaussian nuclei + SAP correction
 auto data_sap_finite = make_q_gau_data(NuclearModel::GaussianCharge, atoms, "sap_grasp_large");
 
 // erf / erfc / erfx models
