@@ -25,7 +25,7 @@ The primary reason to use libint compiler is to generate custom Libint libraries
 
 For building the libint compiler:
 
-1. C++ compiler that supports C++11 standard;
+1. C++ compiler that supports C++17 standard (the generated library itself only requires C++11);
 2. [CMake](https://cmake.org/) 3.19 or higher;
 3. [Ninja](https://ninja-build.org/) build system (strongly recommended) or GNU Make;
 4. [Boost](https://www.boost.org/) library (1.57 or higher, header-only);
@@ -68,10 +68,13 @@ These are the most useful CMake options (pass via command-line as `-D<OPTION>=<V
 * **LIBINT2_ENABLE_ERI=N** - Support up to N-th derivatives of 4-center ERIs. Use -1 for OFF. [Default=0]
 * **LIBINT2_ENABLE_ERI3=N** - Support up to N-th derivatives of 3-center ERIs. Use -1 for OFF. [Default=-1]
 * **LIBINT2_ENABLE_ERI2=N** - Support up to N-th derivatives of 2-center ERIs. Use -1 for OFF. [Default=-1]
+* **LIBINT2_ENABLE_RKB_ERI=N** - Support up to N-th derivatives of the relativistic restricted kinetic balance (RKB) 4-center ERIs (`Operator::coulomb_opop`, `Operator::opop_coulomb_opop`, `Operator::op_coulomb_op`). Use -1 for OFF. Only N=0 (no derivatives) is currently supported. [Default=-1]
+* **LIBINT2_ENABLE_RKB_ERI3=N** - Support up to N-th derivatives of the RKB 3-center ERIs (`Operator::coulomb_opop`, `Operator::coulomb_op`); σ·p acts on the two AO functions, the fitting function is a spectator. Use -1 for OFF. Only N=0 is currently supported. [Default=-1]
 
 ### Angular momentum:
 * **LIBINT2_MAX_AM=L** - Support Gaussians of angular momentum up to L. Can specify per-derivative level as semicolon-separated string, e.g., `"6;5;4"`. [Default=4]
 * **LIBINT2_OPT_AM=L** - Optimize maximally for up to angular momentum L (L <= max-am). [Default=(max_am/2)+1]
+* **LIBINT2_RKB_ERI_MAX_AM=L**, **LIBINT2_RKB_ERI3_MAX_AM=L** - Max angular momentum of the RKB 4-center ERIs, and of the fitting function of the RKB 3-center ERIs (the AO functions use LIBINT2_MAX_AM), analogous to LIBINT2_ERI_MAX_AM and LIBINT2_ERI3_MAX_AM. [Default=LIBINT2_MAX_AM]
 
 ### Ordering conventions:
 * **LIBINT2_CARTGAUSS_ORDERING=ORDER** - Ordering of cartesian Gaussians in shells. [Default=standard]
